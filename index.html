@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Folio 52</title>
+  <meta name="theme-color" content="#0c0c0e" />
+  <link rel="stylesheet" href="styles.css" />
+
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- Desktop Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <div class="logo-badge">♠</div>
+      <div>
+        <h1 class="brand-title">Folio 52</h1>
+        <p class="brand-sub">Offline Cardician Workbench</p>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button data-group="deck" class="group-btn">
+        <span>🂡 &nbsp;Deck</span>
+        <span class="sublabel">Stack • Faro</span>
+      </button>
+      <button data-group="repertoire" class="group-btn">
+        <span>📋 &nbsp;Repertoire</span>
+        <span class="sublabel">Routines • Cat</span>
+      </button>
+      <button data-group="craft" class="group-btn">
+        <span>🧠 &nbsp;Craft</span>
+        <span class="sublabel">Script • Theory</span>
+      </button>
+      <div class="nav-sep">
+        <button data-group="calendar" class="group-btn">
+          <span>📅 &nbsp;Practice Calendar</span>
+          <span id="sidebar-today-pill" class="pill gold">0</span>
+        </button>
+      </div>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="row-between">
+        <span>Stack Mastery</span>
+        <strong id="sidebar-locked-count" class="gold">0/52</strong>
+      </div>
+      <div class="progress-track">
+        <div id="sidebar-locked-bar" class="progress-fill" style="width:0%"></div>
+      </div>
+      <div class="theme-toggle" role="group" aria-label="Theme">
+        <button type="button" data-theme-set="light" class="theme-btn">Light</button>
+        <button type="button" data-theme-set="dark" class="theme-btn">Dark</button>
+        <button type="button" data-theme-set="system" class="theme-btn">System</button>
+      </div>
+      <div class="row" style="padding-top:4px;">
+        <button id="export-backup-btn" class="btn sm grow">Backup JSON</button>
+        <button id="export-catalog-btn" class="btn sm grow">Export Catalog</button>
+        <button id="import-backup-btn" class="btn sm grow accent">Restore</button>
+      </div>
+      <div id="sidebar-catalog-count" class="dim" style="font-size:10px;text-align:center;">19 Effects • 2 Books</div>
+    </div>
+  </aside>
+
+  <!-- Mobile Top Header -->
+  <header class="mobile-header">
+    <div class="header-left grow">
+      <button id="mobile-menu-open" class="icon-btn" aria-label="Open menu">☰</button>
+      <div class="grow">
+        <h1 class="brand-title truncate">Folio 52</h1>
+        <p id="mobile-header-subtitle" class="brand-sub truncate" style="color:var(--pillar-accent, var(--accent));font-weight:600;">Deck • Overview</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <button id="mob-calendar-btn" class="icon-btn" title="Practice Calendar"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button>
+      <button id="mob-backup-btn" class="icon-btn" title="Export Backup">↓</button>
+      <span id="mobile-locked-pill" class="pill gold">0/52</span>
+    </div>
+  </header>
+
+    <!-- Mobile Slide-Out Drawer -->
+  <div id="mobile-drawer-backdrop" class="drawer-backdrop hidden"></div>
+  <aside id="mobile-drawer" class="drawer">
+    <div class="sidebar-head row-between">
+      <div class="row">
+        <div class="logo-badge sm">♠</div>
+        <div>
+          <div class="brand-title">Folio 52</div>
+          <div class="brand-sub">Pass 6 • Offline</div>
+        </div>
+      </div>
+      <button id="mobile-menu-close" class="icon-btn sm" aria-label="Close menu">✕</button>
+    </div>
+    <nav class="sidebar-nav">
+      <button type="button" data-group="deck" class="drawer-pillar-card group-btn">
+        <div class="drawer-pillar-title"><span style="color:var(--pillar-deck);">Deck</span><span id="dr-stat-deck-pill" class="pill mono">0/52</span></div>
+        <div id="dr-stat-deck" class="drawer-pillar-stat">Aronson • 5 Principles • Chart • Drill • Faro</div>
+      </button>
+      <button type="button" data-group="repertoire" class="drawer-pillar-card group-btn">
+        <div class="drawer-pillar-title"><span style="color:var(--pillar-repertoire);">Repertoire</span><span id="dr-stat-rep-pill" class="pill mono">0</span></div>
+        <div id="dr-stat-rep" class="drawer-pillar-stat">Routines • Catalog • Sleights</div>
+      </button>
+      <button type="button" data-group="craft" class="drawer-pillar-card group-btn">
+        <div class="drawer-pillar-title"><span style="color:var(--pillar-craft);">Craft</span><span id="dr-stat-craft-pill" class="pill mono">0</span></div>
+        <div id="dr-stat-craft" class="drawer-pillar-stat">Presentation • Theory</div>
+      </button>
+      <div class="nav-sep">
+        <button type="button" data-group="calendar" class="drawer-pillar-card group-btn">
+          <div class="drawer-pillar-title"><span style="color:var(--pillar-calendar);">Practice Calendar</span><span id="dr-stat-cal-pill" class="pill mono">0</span></div>
+          <div id="dr-stat-cal" class="drawer-pillar-stat">Schedule • Log • .ics Export</div>
+        </button>
+      </div>
+</nav>
+    <div class="sidebar-foot">
+      <div class="theme-toggle" role="group" aria-label="Theme">
+        <button type="button" data-theme-set="light" class="theme-btn">Light</button>
+        <button type="button" data-theme-set="dark" class="theme-btn">Dark</button>
+        <button type="button" data-theme-set="system" class="theme-btn">System</button>
+      </div>
+      <div class="row">
+        <button id="mob-drawer-backup" class="btn grow">Backup JSON</button>
+        <button id="mob-drawer-restore" class="btn accent grow">Restore</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="main-area">
+    <div id="subtab-bar" class="subtab-bar hidden"></div>
+
+    
+    <!-- DECK: OVERVIEW HUB -->
+    <section id="tab-deck-home" class="view-panel hidden"></section>
+
+    <!-- REPERTOIRE: OVERVIEW HUB -->
+    <section id="tab-rep-home" class="view-panel hidden"></section>
+
+    <!-- CRAFT: OVERVIEW HUB -->
+    <section id="tab-craft-home" class="view-panel hidden"></section>
+
+    <!-- DECK: STACK -->
+    <section id="tab-stack" class="view-panel">
+      <div class="section-head">
+        <div>
+          <div class="row wrap" style="gap:8px;">
+            <h2 id="active-stack-heading" style="margin:0;">Simon Aronson Stack</h2>
+            <select id="active-stack-select" class="select" style="width:auto;"></select>
+            <button id="manage-stacks-btn" type="button" class="btn sm">+ Stack</button>
+          </div>
+          <p>Tap card body for Stay Stack mirror pair (<span class="mono">p ↔ 53−p</span>). Tap <strong>✓</strong> to lock in or <strong>✎</strong> for peg notes.</p>
+        </div>
+      </div>
+
+      <div id="stack-mode-chart" class="col">
+        <div class="card compact">
+          <div class="row wrap">
+            <input id="stack-search" type="text" class="input grow" placeholder="Search card, pos, or peg note..." />
+            <div class="row">
+              <button data-stack-split="full" class="btn sm stack-split-btn">1–52</button>
+              <button data-stack-split="halves" class="btn sm stack-split-btn">26/26</button>
+              <button data-stack-split="quarters" class="btn sm stack-split-btn">13×4</button>
+              <button id="toggle-pegs-btn" type="button" class="btn sm">Hide Pegs</button>
+              <button id="clear-mirror-btn" class="btn sm gold-outline hidden">Clear Mirror</button>
+            </div>
+          </div>
+          <div class="row wrap divider-top">
+            <button data-suit-filter="ALL" class="suit-btn all suit-filter-btn">All</button>
+            <button data-suit-filter="S" class="suit-btn suit-filter-btn">♠ Spades</button>
+            <button data-suit-filter="D" class="suit-btn red suit-filter-btn">♦ Diamonds</button>
+            <button data-suit-filter="C" class="suit-btn suit-filter-btn">♣ Clubs</button>
+            <button data-suit-filter="H" class="suit-btn red suit-filter-btn">♥ Hearts</button>
+          </div>
+        </div>
+        <div id="mirror-banner" class="card compact gold-edge hidden" style="font-size:12px;color:var(--gold);"></div>
+        <div id="stack-chart-container" class="col"></div>
+      </div>
+
+      <div id="stack-mode-drill" class="col hidden">
+        <div class="grid-3">
+          <div class="stat-box"><div class="stat-lbl">Streak</div><div id="drill-streak" class="stat-val gold">0</div></div>
+          <div class="stat-box"><div class="stat-lbl">Accuracy</div><div id="drill-accuracy" class="stat-val">—</div></div>
+          <div class="stat-box"><div class="stat-lbl">Locked In</div><div id="drill-locked" class="stat-val green">0/52</div></div>
+        </div>
+        <div class="card" style="align-items:center;text-align:center;">
+          <div class="row wrap" style="justify-content:center;">
+            <button data-quiz-type="card-to-pos" class="btn sm primary quiz-type-btn">Card → Pos</button>
+            <button data-quiz-type="pos-to-card" class="btn sm quiz-type-btn">Pos → Card</button>
+            <button data-quiz-type="mixed" class="btn sm quiz-type-btn">Mixed</button>
+            <button data-quiz-type="mirror" class="btn sm quiz-type-btn">Mirror</button>
+            <button data-quiz-type="neighbor" class="btn sm quiz-type-btn">Next/Prev</button>
+            <button id="drill-speak-btn" type="button" class="btn sm">Speak</button>
+            <select id="drill-range" class="select" style="width:auto;">
+              <option value="all">Full (1–52)</option>
+              <option value="needs">Needs Work Only</option>
+              <option value="h1">Half 1 (1–26)</option><option value="h2">Half 2 (27–52)</option>
+              <option value="q1">Q1 (1–13)</option><option value="q2">Q2 (14–26)</option>
+              <option value="q3">Q3 (27–39)</option><option value="q4">Q4 (40–52)</option>
+            </select>
+          </div>
+          <div id="drill-card-frame" class="drill-frame face"></div>
+          <div id="drill-hint-text" class="gold" style="font-size:12px;min-height:16px;"></div>
+          <div id="drill-answer-area" class="col" style="width:100%;max-width:320px;">
+            <input id="drill-input" type="text" class="input center" placeholder="Enter position (1–52)" />
+            <div class="row">
+              <button id="drill-submit" class="btn primary grow">Check</button>
+              <button id="drill-hint-btn" class="btn">Hint</button>
+              <button id="drill-skip-btn" class="btn gold">Skip ↻</button>
+            </div>
+          </div>
+          <div id="drill-feedback" class="feedback-box hidden">
+            <div id="drill-feedback-msg" class="row wrap" style="justify-content:center;font-weight:600;"></div>
+            <div class="row" style="justify-content:center;">
+              <button id="drill-mark-needs" class="btn sm gold-outline">Needs Work</button>
+              <button id="drill-mark-locked" class="btn sm green-outline">Locked In</button>
+              <button id="drill-next" class="btn sm" style="background:var(--accent);color:var(--accent-ink);font-weight:700;">Next →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="stack-mode-acaan" class="hidden">
+        <div class="card">
+          <h3 style="margin:0;font-size:16px;">ACAAN &amp; Cut Card Calculator</h3>
+          <div class="grid-2">
+            <div><label for="acaan-card" class="muted" style="font-size:12px;">Named Card</label><select id="acaan-card" class="select" style="margin-top:4px;"></select></div>
+            <div><label for="acaan-pos" class="muted" style="font-size:12px;">Target Position (1–52)</label><input id="acaan-pos" type="number" min="1" max="52" value="1" class="input" style="margin-top:4px;" /></div>
+          </div>
+          <div class="subcard grid-3" style="text-align:center;align-items:center;margin-top:6px;">
+            <div><div class="stat-lbl">Stack Pos</div><div id="acaan-res-current" class="stat-val">#1</div></div>
+            <div><div class="stat-lbl">Cut Offset</div><div id="acaan-res-offset" class="stat-val gold">None</div></div>
+            <div><div class="stat-lbl">Cut to Face</div><div id="acaan-res-cutcard" style="margin-top:6px;"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DECK: FARO LAB -->
+    <section id="tab-faro" class="view-panel hidden">
+      <div class="section-head">
+        <div>
+          <h2>Faro Lab</h2>
+          <p>Clean drag-and-drop 52-card deck with exact Out/In Faros, cuts, and CSV export.</p>
+        </div>
+        <div class="row wrap">
+          <button data-faro-seed="aronson" class="btn sm faro-seed-btn">Aronson</button>
+          <button data-faro-seed="ndo" class="btn sm faro-seed-btn">US NDO</button>
+          <button data-faro-seed="swapped" class="btn sm faro-seed-btn">Swapped</button>
+          <button id="faro-import-btn" class="btn sm gold-outline">Import CSV</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="grid-faro-btns">
+          <button id="faro-out" class="btn primary">Out-Faro (O)</button>
+          <button id="faro-in" class="btn gold-outline">In-Faro (I)</button>
+          <button id="faro-rev-out" class="btn">Rev Out</button>
+          <button id="faro-rev-in" class="btn">Rev In</button>
+          <button id="faro-undo" class="btn">Undo</button>
+          <button id="faro-reset" class="btn danger">Reset</button>
+        </div>
+        <div class="row wrap divider-top">
+          <span class="muted" style="font-size:12px;">Cut:</span>
+          <input id="faro-cut-n" type="number" min="1" max="51" value="26" class="input num-sm" />
+          <button id="faro-cut-btn" class="btn sm">Apply</button>
+          <button id="faro-reverse-btn" class="btn sm">Reverse</button>
+          <button id="faro-set-base-btn" class="btn sm green-outline">Set Base</button>
+          <button id="faro-save-stack-btn" type="button" class="btn sm gold-outline">Save as Stack</button>
+          <button id="faro-copy-csv" class="btn sm" style="margin-left:auto;">Copy CSV</button>
+        </div>
+        <div class="row-between wrap muted" style="font-size:12px;">
+          <span>Steps: <strong id="faro-step-count" class="gold">0</strong> • <span id="faro-history" class="mono">Start</span></span>
+          <div class="row wrap"><button id="faro-tap-mode-btn" type="button" class="btn sm">Tap-to-Move: Off</button><span id="faro-ortiz-match" class="pill">0/52 Aronson</span><span id="faro-target-ndo" class="gold"></span></div>
+        </div>
+      </div>
+      <div class="card"><div id="faro-deck-grid" class="grid-faro"></div></div>
+    </section>
+
+    <!-- REPERTOIRE: ROUTINES -->
+    <section id="tab-routines" class="view-panel hidden">
+      <div class="section-head">
+        <div>
+          <h2>Working Routines</h2>
+          <p>Create a routine, add effects, and edit beats (Patter → Sleight → Note).</p>
+        </div>
+        <div class="row wrap">
+          <button id="open-set-practice-btn" class="btn gold-outline">⛶ Practice All</button>
+          <button id="add-working-effect-btn" class="btn">+ New Effect</button>
+          <button id="add-routine-btn" class="btn primary">+ New Routine</button>
+        </div>
+      </div>
+      <div class="col">
+        <div class="row-between"><h3 class="section-label">Routines</h3><span id="routines-count-pill" class="muted" style="font-size:11px;">0</span></div>
+        <div id="routines-list" class="col" style="gap:14px;"></div>
+      </div>
+      <div class="col divider-top">
+        <div class="row-between"><h3 class="section-label muted-lbl">Effects Pool (Sent from Catalog / Custom)</h3><span id="pool-count-pill" class="muted" style="font-size:11px;">0</span></div>
+        <div id="working-effects-pool" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- REPERTOIRE: CATALOG -->
+    <section id="tab-catalog" class="view-panel hidden">
+      <div class="section-head">
+        <div>
+          <h2>Card Catalog</h2>
+          <p>Public-domain dataset (The Expert at the Card Table). Schedule any effect to your Practice Calendar.</p>
+        </div>
+        <div class="row wrap">
+          <button id="cat-import-json-btn" class="btn gold-outline">+ Import JSON</button>
+          <button id="cat-new-effect-btn" class="btn primary">+ New Effect</button>
+        </div>
+      </div>
+      <div class="card compact">
+        <div class="row">
+          <input id="cat-search" type="text" class="input grow" placeholder="Search title, book, summary, sleight..." />
+          <button id="cat-filter-toggle" class="btn shrink0">
+            <span>Filters</span><span id="cat-filter-badge" class="pill solid-gold hidden">0</span>
+          </button>
+          <span id="catalog-match-pill" class="pill gold">0</span>
+        </div>
+        <div id="cat-filters-drawer" class="grid-filters divider-top hidden">
+          <select id="cat-book" class="select"><option value="ALL">All Books</option></select>
+          <select id="cat-venue" class="select"><option value="ALL">Venue: Any</option><option value="Table">Table</option><option value="Standing">Standing</option></select>
+          <select id="cat-gaff" class="select"><option value="ALL">Gaffs: Any</option><option value="Ungaffed">Ungaffed</option><option value="Gaffed">Gaffed</option></select>
+          <select id="cat-stack-req" class="select"><option value="ALL">Setup: Any</option><option value="Impromptu">Impromptu</option><option value="Partial Setup">Partial Setup</option><option value="Full Stack">Full Stack</option><option value="Packet Trick">Packet Trick</option></select>
+          <select id="cat-stack-impact" class="select"><option value="ALL">Stack Impact: Any</option><option value="Preserves">Preserves</option><option value="Destroys">Destroys</option></select>
+          <select id="cat-diff" class="select"><option value="ALL">Difficulty: Any</option><option value="Beginner">Beginner</option><option value="Intermediate">Intermediate</option><option value="Advanced">Advanced</option></select>
+        </div>
+      </div>
+      <div id="catalog-list" class="grid-2"></div>
+    </section>
+
+    <!-- REPERTOIRE: SLEIGHTS -->
+    <section id="tab-sleights" class="view-panel hidden">
+      <div class="section-head">
+        <div>
+          <h2>Sleights</h2>
+          <p>Tap proficiency bar to set (or tap again to clear). Hit 📅 to schedule practice.</p>
+        </div>
+        <button id="add-sleight-btn" class="btn primary">+ Add Sleight</button>
+      </div>
+      <div class="card compact">
+        <div class="row">
+          <input id="sleight-search" type="text" class="input grow" placeholder="Search sleight, book, note..." />
+          <button id="sleight-filter-toggle" class="btn shrink0">
+            <span>Filters</span><span id="sleight-filter-badge" class="pill solid-gold hidden">0</span>
+          </button>
+          <span id="sleight-match-pill" class="pill gold">0</span>
+        </div>
+        <div id="sleight-filters-drawer" class="grid-filters divider-top hidden">
+          <select id="sleight-book-filter" class="select"><option value="ALL">All Books</option></select>
+          <select id="sleight-diff-filter" class="select">
+            <option value="ALL">Difficulty: Any</option>
+            <option value="Beginner">Beginner</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+          </select>
+          <select id="sleight-sort" class="select">
+            <option value="needs">Sort: Needs Practice</option>
+            <option value="name">Sort: Name</option>
+            <option value="prof-desc">Sort: Highest Proficiency</option>
+            <option value="diff">Sort: Difficulty</option>
+            <option value="book">Sort: Book</option>
+            <option value="stale">Sort: Stale / Least Recent</option>
+          </select>
+        </div>
+      </div>
+      <div id="sleights-list" class="grid-2"></div>
+    </section>
+
+    <!-- CRAFT: PRESENTATION -->
+    <section id="tab-presentation" class="view-panel hidden">
+      <div class="section-head">
+        <div>
+          <h2>Presentation Studio</h2>
+          <p>Record the full premise, opening hook, complete patter, and theory link for any effect.</p>
+        </div>
+        <button id="add-pres-btn" class="btn primary">+ New Script</button>
+      </div>
+      <div id="presentation-list" class="grid-2"></div>
+    </section>
+
+    <!-- CRAFT: THEORY -->
+    <section id="tab-theory" class="view-panel hidden">
+      <div class="section-head">
+        <div>
+          <h2>Theory &amp; Design</h2>
+          <p>Public-domain principles and glossary from The Expert at the Card Table. Fully editable.</p>
+        </div>
+        <div class="row wrap">
+          <select id="theory-book-select" class="select" style="width:auto;"><option value="ALL">All Books</option></select>
+          <input id="theory-search" type="text" class="input" style="width:160px;" placeholder="Search..." />
+          <button id="add-theory-btn" class="btn primary">+ New Theory</button>
+        </div>
+      </div>
+      <div id="theory-content" class="grid-2"></div>
+    </section>
+
+    <!-- PRACTICE CALENDAR -->
+    <section id="tab-calendar" class="view-panel hidden">
+      <div id="cal-summary-bar" class="hub-grid-4"></div>
+      <div class="section-head">
+        <div>
+          <h2>Practice Calendar</h2>
+          <p>Schedule sleights, effects, or routines and export 1-tap <span class="mono">.ics</span> events to Proton / Google Calendar.</p>
+        </div>
+        <button id="cal-add-btn" class="btn primary">+ Schedule Session</button>
+      </div>
+      <div class="card">
+        <div class="row-between">
+          <button id="cal-prev-month" class="btn sm">←</button>
+          <h3 id="cal-month-label" style="margin:0;font-size:14px;">Month Year</h3>
+          <button id="cal-next-month" class="btn sm">→</button>
+        </div>
+        <div class="grid-cal">
+          <div class="cal-head">Sun</div><div class="cal-head">Mon</div><div class="cal-head">Tue</div>
+          <div class="cal-head">Wed</div><div class="cal-head">Thu</div><div class="cal-head">Fri</div><div class="cal-head">Sat</div>
+        </div>
+        <div id="cal-grid" class="grid-cal"></div>
+        <div class="row muted" style="font-size:10px;gap:14px;">
+          <span class="row" style="gap:4px;"><span class="cal-dot plan"></span> Planned</span>
+          <span class="row" style="gap:4px;"><span class="cal-dot done"></span> Completed</span>
+        </div>
+      </div>
+      <div class="col">
+        <div class="row-between"><h3 id="cal-selected-date-label" class="section-label">Sessions</h3><span id="cal-selected-count" class="muted" style="font-size:11px;">0</span></div>
+        <div id="cal-day-sessions" class="col"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<datalist id="sleights-datalist"></datalist>
+<input id="hidden-file-input" type="file" accept=".json,application/json" class="hidden" />
+
+<div id="modal-overlay" class="modal-overlay hidden">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="modal-title">Modal</h3>
+      <button id="modal-close" class="icon-btn sm" aria-label="Close modal">✕</button>
+    </div>
+    <div id="modal-body" class="col"></div>
+  </div>
+</div>
+
+
+<div id="practice-overlay" class="practice-overlay hidden" role="dialog" aria-modal="true" aria-label="Practice Mode">
+  <div class="practice-head">
+    <div class="row wrap">
+      <button id="practice-close-btn" class="btn sm no-print">← Back</button>
+      <div>
+        <h2 id="practice-title" style="margin:0;font-size:16px;color:var(--text);">Practice</h2>
+        <div id="practice-total-runtime" class="muted mono" style="font-size:11px;">Total Set Time: 0:00</div>
+      </div>
+    </div>
+    <div class="row wrap no-print">
+      <span id="practice-clock" class="timer-readout">0:00</span>
+      <button id="practice-toggle-timer" class="btn sm primary">Start Timer</button>
+      <button id="practice-lap-btn" class="btn sm">Lap Beat</button>
+      <button id="practice-reset-timer" class="btn sm danger">Reset</button>
+      <button id="practice-print-btn" class="btn sm">Print</button>
+    </div>
+  </div>
+  <div id="practice-body" class="practice-body"></div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<script src="app.js"></script>
+
+</body>
+</html>
