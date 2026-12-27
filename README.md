@@ -1,5 +1,7 @@
 # Folio 52
 
+https://folio52.app/
+
 An offline-first card magic workbench built around the Simon Aronson stack and public-domain sources (*The Expert at the Card Table* by S. W. Erdnase and *Memories Are Made of This* by Simon Aronson).
 
 ## What's Inside
