@@ -1,0 +1,966 @@
+{
+  "catalogName": "Folio 52 — Public Domain Catalog",
+  "schemaVersion": "v4-generic",
+  "storageNamespace": "folio52_generic_v1",
+  "bookCount": 2,
+  "books": [
+    {
+      "id": "expert-at-the-card-table",
+      "book": "The Expert at the Card Table",
+      "author": "S. W. Erdnase",
+      "year": 1902,
+      "publisher": "Frederick J. Drake & Co. (1905 printing)",
+      "schemaVersion": "v4",
+      "partial": true,
+      "scopeNote": "Public domain 1902 text (1905 Drake printing). Includes Theory, Technical Terms/Glossary, and Sleights extracted from the readable text (pp. 9–96), plus Table of Contents index for Legerdemain Sleights (pp. 128–170) and Card Tricks (pp. 171–204)."
+    },
+    {
+      "id": "memories-are-made-of-this",
+      "book": "Memories Are Made of This",
+      "author": "Simon Aronson",
+      "year": 2009,
+      "publisher": "Simon Aronson (3rd ed., designed by Andi Gladwin)",
+      "schemaVersion": "v4",
+      "partial": false,
+      "scopeNote": "Simon Aronson's Introduction to Memorized Deck Magic (1999/2002/2009), including the Aronson Stack, 5 core principles, 3 location/switch effects, memorization tips, and 2009 Shuffle Tracking bonus."
+    }
+  ],
+  "effects": [
+    {
+      "id": "teatct::the-exclusive-coterie",
+      "name": "The Exclusive Coterie",
+      "book": "The Expert at the Card Table",
+      "page": "p. 172",
+      "venue": "Table",
+      "gaffed": "Ungaffed",
+      "setup": "Partial Setup",
+      "stackImpact": "Destroys Stack",
+      "difficulty": "Advanced",
+      "summary": "Classic Erdnase card-table trick listed in Table of Contents (p. 172).",
+      "partial": true,
+      "sleightIds": [
+        "diagonal-palm-shift",
+        "blind-shuffle-top-1"
+      ]
+    },
+    {
+      "id": "teatct::the-divining-rod",
+      "name": "The Divining Rod",
+      "book": "The Expert at the Card Table",
+      "page": "p. 174",
+      "venue": "Table",
+      "gaffed": "Ungaffed",
+      "setup": "Impromptu",
+      "stackImpact": "Destroys Stack",
+      "difficulty": "Intermediate",
+      "summary": "Classic Erdnase card trick listed in Table of Contents (p. 174).",
+      "partial": true,
+      "sleightIds": [
+        "blind-shuffle-top-1"
+      ]
+    },
+    {
+      "id": "teatct::the-invisible-flight",
+      "name": "The Invisible Flight",
+      "book": "The Expert at the Card Table",
+      "page": "p. 177",
+      "venue": "Standing",
+      "gaffed": "Ungaffed",
+      "setup": "Impromptu",
+      "stackImpact": "Destroys Stack",
+      "difficulty": "Advanced",
+      "summary": "Erdnase's two-card transposition utilizing the Palm Change (TOC p. 177).",
+      "partial": true,
+      "sleightIds": [
+        "palm-change"
+      ]
+    },
+    {
+      "id": "teatct::the-prearranged-deck",
+      "name": "The Prearranged Deck",
+      "book": "The Expert at the Card Table",
+      "page": "p. 179",
+      "venue": "Standing",
+      "gaffed": "Ungaffed",
+      "setup": "Full Stack",
+      "stackImpact": "Preserves Stack",
+      "difficulty": "Intermediate",
+      "summary": "Full-deck prearrangement showcase (TOC p. 179). Pairs cleanly with the Simon Aronson Stack.",
+      "partial": true,
+      "sleightIds": [
+        "blind-shuffles-full-deck",
+        "fancy-blind-cut-1"
+      ]
+    },
+    {
+      "id": "teatct::the-traveling-cards",
+      "name": "The Traveling Cards",
+      "book": "The Expert at the Card Table",
+      "page": "p. 185",
+      "venue": "Table",
+      "gaffed": "Ungaffed",
+      "setup": "Impromptu",
+      "stackImpact": "Destroys Stack",
+      "difficulty": "Intermediate",
+      "summary": "Classic Erdnase card trick listed in Table of Contents (p. 185).",
+      "partial": true,
+      "sleightIds": [
+        "top-palm-1"
+      ]
+    },
+    {
+      "id": "teatct::the-row-of-ten-cards",
+      "name": "The Row of Ten Cards",
+      "book": "The Expert at the Card Table",
+      "page": "p. 188",
+      "venue": "Table",
+      "gaffed": "Ungaffed",
+      "setup": "Impromptu",
+      "stackImpact": "Destroys Stack",
+      "difficulty": "Intermediate",
+      "summary": "Classic Erdnase card trick listed in Table of Contents (p. 188).",
+      "partial": true,
+      "sleightIds": []
+    },
+    {
+      "id": "teatct::the-acrobatic-jacks",
+      "name": "The Acrobatic Jacks",
+      "book": "The Expert at the Card Table",
+      "page": "p. 191",
+      "venue": "Standing",
+      "gaffed": "Ungaffed",
+      "setup": "Impromptu",
+      "stackImpact": "Destroys Stack",
+      "difficulty": "Intermediate",
+      "summary": "Classic Erdnase transposition of the four Jacks (TOC p. 191).",
+      "partial": true,
+      "sleightIds": [
+        "two-handed-shift",
+        "top-change"
+      ]
+    },
+    {
+      "id": "teatct::a-mind-reading-trick",
+      "name": "A Mind Reading Trick",
+      "book": "The Expert at the Card Table",
+      "page": "p. 194",
+      "venue": "Standing",
+      "gaffed": "Ungaffed",
+      "setup": "Impromptu",
+      "stackImpact": "Preserves Stack",
+      "difficulty": "Intermediate",
+      "summary": "Classic Erdnase card trick listed in Table of Contents (p. 194).",
+      "partial": true,
+      "sleightIds": [
+        "card-thought-of-riffle"
+      ]
+    },
+    {
+      "id": "teatct::power-of-concentrated-thought",
+      "name": "Power of Concentrated Thought",
+      "book": "The Expert at the Card Table",
+      "page": "p. 196",
+      "venue": "Standing",
+      "gaffed": "Ungaffed",
+      "setup": "Impromptu",
+      "stackImpact": "Preserves Stack",
+      "difficulty": "Intermediate",
+      "summary": "Classic Erdnase card trick listed in Table of Contents (p. 196).",
+      "partial": true,
+      "sleightIds": []
+    },
+    {
+      "id": "teatct::the-acme-of-control",
+      "name": "The Acme of Control",
+      "book": "The Expert at the Card Table",
+      "page": "p. 197",
+      "venue": "Standing",
+      "gaffed": "Ungaffed",
+      "setup": "Impromptu",
+      "stackImpact": "Destroys Stack",
+      "difficulty": "Advanced",
+      "summary": "Classic Erdnase card trick listed in Table of Contents (p. 197).",
+      "partial": true,
+      "sleightIds": [
+        "blind-shuffle-selected-card"
+      ]
+    },
+    {
+      "id": "teatct::the-card-and-handkerchief",
+      "name": "The Card and Handkerchief",
+      "book": "The Expert at the Card Table",
+      "page": "p. 198",
+      "venue": "Standing",
+      "gaffed": "Ungaffed",
+      "setup": "Impromptu",
+      "stackImpact": "Destroys Stack",
+      "difficulty": "Intermediate",
+      "summary": "Classic Erdnase card trick listed in Table of Contents (p. 198).",
+      "partial": true,
+      "sleightIds": [
+        "top-palm-1"
+      ]
+    },
+    {
+      "id": "teatct::the-top-and-bottom-production",
+      "name": "The Top and Bottom Production",
+      "book": "The Expert at the Card Table",
+      "page": "p. 200",
+      "venue": "Standing",
+      "gaffed": "Ungaffed",
+      "setup": "Impromptu",
+      "stackImpact": "Preserves Stack",
+      "difficulty": "Intermediate",
+      "summary": "Classic Erdnase production of four Aces from top and bottom of the deck (TOC p. 200).",
+      "partial": true,
+      "sleightIds": [
+        "blind-shuffle-top-1"
+      ]
+    },
+    {
+      "id": "teatct::the-three-aces",
+      "name": "The Three Aces",
+      "book": "The Expert at the Card Table",
+      "page": "p. 202",
+      "venue": "Table",
+      "gaffed": "Ungaffed",
+      "setup": "Partial Setup",
+      "stackImpact": "Destroys Stack",
+      "difficulty": "Intermediate",
+      "summary": "Classic Erdnase Ace production and location effect (TOC p. 202).",
+      "partial": true,
+      "sleightIds": [
+        "bottom-deal"
+      ]
+    },
+    {
+      "id": "teatct::the-card-and-hat",
+      "name": "The Card and Hat",
+      "book": "The Expert at the Card Table",
+      "page": "p. 204",
+      "venue": "Standing",
+      "gaffed": "Ungaffed",
+      "setup": "Impromptu",
+      "stackImpact": "Destroys Stack",
+      "difficulty": "Intermediate",
+      "summary": "Classic Erdnase card trick listed in Table of Contents (p. 204).",
+      "partial": true,
+      "sleightIds": []
+    },
+    {
+      "id": "aronson::pulse-reading",
+      "name": "Pulse Reading",
+      "book": "Memories Are Made of This",
+      "page": "pp. 22–23",
+      "venue": "Table",
+      "gaffed": "Ungaffed",
+      "setup": "Full Stack",
+      "stackImpact": "Preserves Stack",
+      "difficulty": "Beginner",
+      "summary": "Spectator cuts off a packet from the top of the Aronson stack, looks at the face card, shuffles, and spreads; secret counting of the spread reveals the exact original cut-to card.",
+      "partial": false,
+      "sleightIds": []
+    },
+    {
+      "id": "aronson::center-cut-location",
+      "name": "Center Cut Location",
+      "book": "Memories Are Made of This",
+      "page": "p. 24",
+      "venue": "Table",
+      "gaffed": "Ungaffed",
+      "setup": "Full Stack",
+      "stackImpact": "Preserves Stack",
+      "difficulty": "Intermediate",
+      "summary": "Uses the Endpoint principle: the card with the highest stack number in a withdrawn center block is the original cut-to selection.",
+      "partial": false,
+      "sleightIds": []
+    },
+    {
+      "id": "aronson::five-card-location",
+      "name": "Five Card Location",
+      "book": "Memories Are Made of This",
+      "page": "p. 25",
+      "venue": "Table",
+      "gaffed": "Ungaffed",
+      "setup": "Full Stack",
+      "stackImpact": "Preserves Stack",
+      "difficulty": "Intermediate",
+      "summary": "Note the relative position (1st–5th from the face) of a pointed-to protruding card, then match it against the sorted stack numbers of the five returned cards.",
+      "partial": false,
+      "sleightIds": []
+    },
+    {
+      "id": "aronson::named-triumph",
+      "name": "Named Triumph",
+      "book": "Memories Are Made of This",
+      "page": "p. 29",
+      "venue": "Table",
+      "gaffed": "Ungaffed",
+      "setup": "Full Stack",
+      "stackImpact": "Preserves Stack",
+      "difficulty": "Advanced",
+      "summary": "Open Index application: bring a freely named card to the top via estimation cut and glimpse adjustment, then execute a Triumph shuffle leaving it face up.",
+      "partial": false,
+      "sleightIds": []
+    },
+    {
+      "id": "aronson::shuffle-tracking-2009",
+      "name": "Shuffle Tracking (2009 Bonus)",
+      "book": "Memories Are Made of This",
+      "page": "pp. 46–52",
+      "venue": "Standing",
+      "gaffed": "Ungaffed (Pocket Divider Switch)",
+      "setup": "Full Stack",
+      "stackImpact": "Preserves Stack",
+      "difficulty": "Intermediate",
+      "summary": "Glimpse a freely peeked card, switch in a pocketed Aronson stack using a divider, and deal bunches face up until the target card's exact position arrives face down.",
+      "partial": false,
+      "sleightIds": []
+    }
+  ],
+  "sleights": [
+    {
+      "id": "blind-shuffle-top-1",
+      "name": "Blind Shuffle I: Retain Top Stock",
+      "category": "Shuffles",
+      "difficulty": "Beginner",
+      "book": "The Expert at the Card Table",
+      "page": "p. 30",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 30",
+          "note": "Under cut about half deck, in-jog first card and shuffle off. Under cut to in-jog and throw on top."
+        }
+      ]
+    },
+    {
+      "id": "blind-shuffle-top-2",
+      "name": "Blind Shuffle II: Retain Top Stock & Shuffle Whole Deck",
+      "category": "Shuffles",
+      "difficulty": "Intermediate",
+      "book": "The Expert at the Card Table",
+      "page": "p. 31",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 31",
+          "note": "Under cut about 3/4, in-jog first card and shuffle off. Under cut 3/4 forming break at in-jog, shuffle off to break and throw balance on top."
+        }
+      ]
+    },
+    {
+      "id": "blind-shuffle-bottom-3",
+      "name": "Blind Shuffle III: Retain Bottom Stock & Shuffle Whole Deck",
+      "category": "Shuffles",
+      "difficulty": "Intermediate",
+      "book": "The Expert at the Card Table",
+      "page": "p. 32",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 32",
+          "note": "Under cut 3/4, shuffle off 2/3, in-jog one card and throw balance on top. Under cut to include in-jog card and shuffle off."
+        }
+      ]
+    },
+    {
+      "id": "blind-riffle-top-1",
+      "name": "Blind Riffle I: Retain Top Stock",
+      "category": "Shuffles",
+      "difficulty": "Intermediate",
+      "book": "The Expert at the Card Table",
+      "page": "p. 34",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 34",
+          "note": "Upper cut half, in-jog top card of left packet, riffle left faster so top stock remains intact with one extra card on top."
+        }
+      ]
+    },
+    {
+      "id": "blind-riffle-bottom-2",
+      "name": "Blind Riffle II: Retain Bottom Stock",
+      "category": "Shuffles",
+      "difficulty": "Beginner",
+      "book": "The Expert at the Card Table",
+      "page": "p. 36",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 36",
+          "note": "Release bottom stock first with left thumb, then continue riffling remaining cards normally and square up."
+        }
+      ]
+    },
+    {
+      "id": "blind-cut-1",
+      "name": "Blind Cut I: Retain Bottom Stock (Top Losing One)",
+      "category": "Cuts",
+      "difficulty": "Beginner",
+      "book": "The Expert at the Card Table",
+      "page": "p. 39",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 39",
+          "note": "Pull out upper portion with right hand while retaining top card on left packet with index finger tip; drop left, swing right on top."
+        }
+      ]
+    },
+    {
+      "id": "blind-cut-2",
+      "name": "Blind Cut II: Retain Complete Stock",
+      "category": "Cuts",
+      "difficulty": "Beginner",
+      "book": "The Expert at the Card Table",
+      "page": "p. 40",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 40",
+          "note": "Draw out under portion rapidly with left hand toward dealer; right follows slowly dropping top portion back on top."
+        }
+      ]
+    },
+    {
+      "id": "blind-cut-3",
+      "name": "Blind Cut III: Retain Top Stock",
+      "category": "Cuts",
+      "difficulty": "Intermediate",
+      "book": "The Expert at the Card Table",
+      "page": "p. 41",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 41",
+          "note": "Draw off top stock, drop, replace bottom on top holding a break, run-cut small packets to break, throw balance on top."
+        }
+      ]
+    },
+    {
+      "id": "blind-cut-4",
+      "name": "Blind Cut IV: Retain Bottom Stock",
+      "category": "Cuts",
+      "difficulty": "Intermediate",
+      "book": "The Expert at the Card Table",
+      "page": "p. 42",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 42",
+          "note": "Draw out bottom stock, drop top, replace bottom on top holding a break, run-cut to break, throw balance on top."
+        }
+      ]
+    },
+    {
+      "id": "fancy-blind-cut-1",
+      "name": "Fancy Blind Cut I (3-Throw)",
+      "category": "Cuts",
+      "difficulty": "Intermediate",
+      "book": "The Expert at the Card Table",
+      "page": "p. 44",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 44",
+          "note": "Three-packet false cut retaining the entire order of the deck."
+        }
+      ]
+    },
+    {
+      "id": "fancy-blind-cut-2",
+      "name": "Fancy Blind Cut II (4-Throw)",
+      "category": "Cuts",
+      "difficulty": "Advanced",
+      "book": "The Expert at the Card Table",
+      "page": "p. 45",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 45",
+          "note": "Four-packet false cut retaining the entire order of the deck."
+        }
+      ]
+    },
+    {
+      "id": "one-handed-fancy-true-cut",
+      "name": "One-Handed Fancy True Cut",
+      "category": "Cuts",
+      "difficulty": "Intermediate",
+      "book": "The Expert at the Card Table",
+      "page": "p. 46",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 46",
+          "note": "Hook up top portion with right second fingertip and drop packets cleanly."
+        }
+      ]
+    },
+    {
+      "id": "crimp-locate-cut",
+      "name": "Locate Cut by Crimp",
+      "category": "Crimps",
+      "difficulty": "Beginner",
+      "book": "The Expert at the Card Table",
+      "page": "p. 48",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 48",
+          "note": "Concave or convex crimp in the under packet so the cut naturally finds the break."
+        }
+      ]
+    },
+    {
+      "id": "jog-locate-cut",
+      "name": "Locate Cut by Jog",
+      "category": "Controls",
+      "difficulty": "Beginner",
+      "book": "The Expert at the Card Table",
+      "page": "p. 50",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 50",
+          "note": "Leave a card slightly protruding at the side or end to locate the cut by touch."
+        }
+      ]
+    },
+    {
+      "id": "bottom-deal",
+      "name": "Bottom Dealing (Two-Handed)",
+      "category": "Deals",
+      "difficulty": "Advanced",
+      "book": "The Expert at the Card Table",
+      "page": "p. 52",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 52",
+          "note": "Push top card slightly over as cover; third finger pushes bottom card out as left thumb draws top back."
+        }
+      ]
+    },
+    {
+      "id": "top-bottom-deal-one-hand",
+      "name": "Top & Bottom Dealing (One Hand)",
+      "category": "Deals",
+      "difficulty": "Advanced",
+      "book": "The Expert at the Card Table",
+      "page": "p. 56",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 56",
+          "note": "Single-handed top and bottom deals concealed by the natural swing of the hand toward each player."
+        }
+      ]
+    },
+    {
+      "id": "second-deal",
+      "name": "Second Dealing",
+      "category": "Deals",
+      "difficulty": "Advanced",
+      "book": "The Expert at the Card Table",
+      "page": "p. 58",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 58",
+          "note": "Push top and second cards slightly together; right hand takes second as left thumb retracts top."
+        }
+      ]
+    },
+    {
+      "id": "stock-shuffling",
+      "name": "Erdnase System of Stock Shuffling",
+      "category": "Shuffles",
+      "difficulty": "Intermediate",
+      "book": "The Expert at the Card Table",
+      "page": "p. 68",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 68",
+          "note": "Two-, three-, four-, five-, and twelve-card stocks using jogs, breaks, runs, and throws."
+        }
+      ]
+    },
+    {
+      "id": "cull-shuffling",
+      "name": "Erdnase System of Cull Shuffling",
+      "category": "Shuffles",
+      "difficulty": "Intermediate",
+      "book": "The Expert at the Card Table",
+      "page": "p. 78",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 78",
+          "note": "Gather desired cards from scattered positions to the bottom during an ordinary-looking hand shuffle."
+        }
+      ]
+    },
+    {
+      "id": "top-palm-1",
+      "name": "Top Palm (First & Second Methods)",
+      "category": "Palming",
+      "difficulty": "Intermediate",
+      "book": "The Expert at the Card Table",
+      "page": "p. 83",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 83",
+          "note": "Left little finger lifts top cards into right palm while squaring up the deck."
+        }
+      ]
+    },
+    {
+      "id": "bottom-palm-1",
+      "name": "Bottom Palm (First & Second Methods)",
+      "category": "Palming",
+      "difficulty": "Intermediate",
+      "book": "The Expert at the Card Table",
+      "page": "p. 86",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 86",
+          "note": "Grip corner of bottom cards and pivot them into left palm while dropping deck to be cut."
+        }
+      ]
+    },
+    {
+      "id": "bottom-palm-riffle",
+      "name": "Bottom Palm When Cards Are Riffled",
+      "category": "Palming",
+      "difficulty": "Advanced",
+      "book": "The Expert at the Card Table",
+      "page": "p. 90",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 90",
+          "note": "Tilt deck on end to square up on the table, then pivot bottom cards into left palm."
+        }
+      ]
+    },
+    {
+      "id": "two-handed-shift",
+      "name": "Two-Handed Shift (TOC)",
+      "category": "Controls",
+      "difficulty": "Advanced",
+      "book": "The Expert at the Card Table",
+      "page": "p. 97",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 97",
+          "note": "Listed in Table of Contents."
+        }
+      ]
+    },
+    {
+      "id": "erdnase-shift-one-hand",
+      "name": "Erdnase Shift (One Hand, TOC)",
+      "category": "Controls",
+      "difficulty": "Advanced",
+      "book": "The Expert at the Card Table",
+      "page": "p. 99",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 99",
+          "note": "Listed in Table of Contents."
+        }
+      ]
+    },
+    {
+      "id": "diagonal-palm-shift",
+      "name": "The Diagonal Palm Shift (TOC)",
+      "category": "Controls",
+      "difficulty": "Advanced",
+      "book": "The Expert at the Card Table",
+      "page": "p. 137",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 137",
+          "note": "Legerdemain section (TOC p. 137)."
+        }
+      ]
+    },
+    {
+      "id": "blind-shuffle-selected-card",
+      "name": "Blind Shuffle for Securing Selected Card (TOC)",
+      "category": "Shuffles",
+      "difficulty": "Intermediate",
+      "book": "The Expert at the Card Table",
+      "page": "p. 141",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 141",
+          "note": "Legerdemain section (TOC p. 141)."
+        }
+      ]
+    },
+    {
+      "id": "top-change",
+      "name": "The Top Change (TOC)",
+      "category": "Switches",
+      "difficulty": "Intermediate",
+      "book": "The Expert at the Card Table",
+      "page": "p. 147",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 147",
+          "note": "Legerdemain section (TOC p. 147)."
+        }
+      ]
+    },
+    {
+      "id": "palm-change",
+      "name": "The Palm Change (TOC)",
+      "category": "Switches",
+      "difficulty": "Advanced",
+      "book": "The Expert at the Card Table",
+      "page": "p. 149",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 149",
+          "note": "Legerdemain section (TOC p. 149)."
+        }
+      ]
+    },
+    {
+      "id": "blind-shuffles-full-deck",
+      "name": "Blind Shuffles Retaining Entire Order (Methods 1–5, TOC)",
+      "category": "Shuffles",
+      "difficulty": "Advanced",
+      "book": "The Expert at the Card Table",
+      "page": "p. 159",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 159",
+          "note": "Legerdemain section (TOC pp. 159–165)."
+        }
+      ]
+    },
+    {
+      "id": "card-thought-of-riffle",
+      "name": "Determining a Card Thought Of (By the Riffle, TOC)",
+      "category": "Revelations",
+      "difficulty": "Intermediate",
+      "book": "The Expert at the Card Table",
+      "page": "p. 166",
+      "sources": [
+        {
+          "book": "The Expert at the Card Table",
+          "page": "p. 166",
+          "note": "Legerdemain section (TOC p. 166)."
+        }
+      ]
+    },
+    {
+      "id": "pocket-divider-deck-switch",
+      "name": "Pocket Divider Deck Switch",
+      "category": "Switches",
+      "difficulty": "Beginner",
+      "book": "Memories Are Made of This",
+      "page": "pp. 47–48",
+      "sources": [
+        {
+          "book": "Memories Are Made of This",
+          "page": "pp. 47–48",
+          "note": "Keep a memorized deck loose in pocket with a cardboard/comb divider separating it from the working deck."
+        }
+      ]
+    }
+  ],
+  "theory": [
+    {
+      "id": "teatct::primary-accomplishments",
+      "title": "Primary Accomplishments",
+      "category": "Core Principle",
+      "book": "The Expert at the Card Table",
+      "page": "p. 21",
+      "summary": "The first acquirement is proficiency at blind shuffling and cutting. No single sleight is effective if you cannot protect the deck before or after it."
+    },
+    {
+      "id": "teatct::uniformity-of-action",
+      "title": "Uniformity of Action",
+      "category": "Core Principle",
+      "book": "The Expert at the Card Table",
+      "page": "p. 22",
+      "summary": "Keep grip, speed, and rhythm identical whether an action is true or blind. Any departure from your customary manner invites suspicion."
+    },
+    {
+      "id": "teatct::deportment",
+      "title": "Deportment & Restraint",
+      "category": "Core Principle",
+      "book": "The Expert at the Card Table",
+      "page": "p. 22",
+      "summary": "Maintain a quiet, unostentatious demeanor and gentlemanly reserve. Suppress emotion over outcomes and avoid unnecessary displays of dexterity."
+    },
+    {
+      "id": "teatct::effect-of-suspicion",
+      "title": "Effect of Suspicion",
+      "category": "Psychology",
+      "book": "The Expert at the Card Table",
+      "page": "p. 24",
+      "summary": "Even mere suspicion of skill destroys the illusion of even chances. Alertness is normal; suspicion of manipulation ends the advantage."
+    },
+    {
+      "id": "teatct::acquiring-the-art",
+      "title": "Practice Setup & Hands",
+      "category": "Practice Discipline",
+      "book": "The Expert at the Card Table",
+      "page": "p. 24",
+      "summary": "Practice seated naturally at a card table with a mirror opposite. Use new, thin, flexible cards; hand size matters far less than keeping hands moderately soft and dry."
+    },
+    {
+      "id": "teatct::importance-of-details",
+      "title": "Importance of Details",
+      "category": "Core Principle",
+      "book": "The Expert at the Card Table",
+      "page": "p. 25",
+      "summary": "Nothing is too trivial if it avoids suspicion or refines execution. Plan and practice lead-ins and transitions until they become mechanical."
+    },
+    {
+      "id": "teatct::term-stock",
+      "title": "Term: Stock",
+      "category": "Glossary",
+      "book": "The Expert at the Card Table",
+      "page": "p. 25",
+      "summary": "That portion of the deck containing certain cards placed in a particular order for dealing, or desired cards placed at top or bottom."
+    },
+    {
+      "id": "teatct::term-run",
+      "title": "Term: Run",
+      "category": "Glossary",
+      "book": "The Expert at the Card Table",
+      "page": "p. 26",
+      "summary": "To draw off one card at a time during the process of the hand shuffle."
+    },
+    {
+      "id": "teatct::term-jog",
+      "title": "Term: Jog (In-Jog / Out-Jog)",
+      "category": "Glossary",
+      "book": "The Expert at the Card Table",
+      "page": "p. 26",
+      "summary": "A card protruding about a quarter of an inch to fix a location: over the little finger (in-jog) or over the first finger (out-jog)."
+    },
+    {
+      "id": "teatct::term-break",
+      "title": "Term: Break",
+      "category": "Glossary",
+      "book": "The Expert at the Card Table",
+      "page": "p. 26",
+      "summary": "A space or division of 1/8 to 1/4 inch held in the deck by thumb or finger to throw packets intact."
+    },
+    {
+      "id": "teatct::term-throw",
+      "title": "Term: Throw",
+      "category": "Glossary",
+      "book": "The Expert at the Card Table",
+      "page": "p. 27",
+      "summary": "To pass a packet of cards from right hand to left in one group during a shuffle, retaining their order."
+    },
+    {
+      "id": "teatct::term-cull",
+      "title": "Term: Cull",
+      "category": "Glossary",
+      "book": "The Expert at the Card Table",
+      "page": "p. 27",
+      "summary": "To gather desired cards from various positions in the deck to the bottom during an ordinary-looking shuffle."
+    },
+    {
+      "id": "teatct::term-shift",
+      "title": "Term: Shift",
+      "category": "Glossary",
+      "book": "The Expert at the Card Table",
+      "page": "p. 28",
+      "summary": "To return the two portions of the deck to the positions occupied before the cut was made."
+    },
+    {
+      "id": "teatct::term-crimp",
+      "title": "Term: Crimp",
+      "category": "Glossary",
+      "book": "The Expert at the Card Table",
+      "page": "p. 28",
+      "summary": "To bend one or a number of cards so that they may be distinguished or located by touch."
+    },
+    {
+      "id": "aronson::secret-identity",
+      "title": "Stack Number as Secret Identity",
+      "category": "Core Principle",
+      "book": "Memories Are Made of This",
+      "page": "pp. 9–11",
+      "summary": "Each card's stack number acts as a hidden second identity, allowing invisible divisions (high/low, odd/even, modular endings) that survive face-up spreads."
+    },
+    {
+      "id": "aronson::no-formula-substitute",
+      "title": "No Substitute for Memorization",
+      "category": "Practice Discipline",
+      "book": "Memories Are Made of This",
+      "page": "pp. 17–18",
+      "summary": "Mathematical formula stacks slow you down under fire. Instant, unassisted recall frees attention for patter, pacing, and layered calculations."
+    },
+    {
+      "id": "aronson::secret-groups",
+      "title": "1. Secret Groups & Floating Breakpoints",
+      "category": "Memorized Deck Principle",
+      "book": "Memories Are Made of This",
+      "page": "pp. 20–21",
+      "summary": "Divide the deck by stack numbers into uneven or floating groups (using a glimpsed key card) so shuffling inside groups preserves order."
+    },
+    {
+      "id": "aronson::counting-principle",
+      "title": "2. Counting Principle",
+      "category": "Memorized Deck Principle",
+      "book": "Memories Are Made of This",
+      "page": "pp. 22–23",
+      "summary": "Secretly counting the cards in a cut-off packet immediately identifies its original face card via the stack."
+    },
+    {
+      "id": "aronson::endpoints-principle",
+      "title": "3. Endpoints Principle",
+      "category": "Memorized Deck Principle",
+      "book": "Memories Are Made of This",
+      "page": "pp. 24–25",
+      "summary": "In a contiguous block, the highest stack number is the face card and the lowest is the top card; relative rank also works across shuffled subsets."
+    },
+    {
+      "id": "aronson::mathematical-principles",
+      "title": "4. Mathematical Principles",
+      "category": "Memorized Deck Principle",
+      "book": "Memories Are Made of This",
+      "page": "pp. 26–27",
+      "summary": "Known positions simplify clock cuts, faro tracking, binary counts, and stay-stack relationships while keeping math invisible to spectators."
+    },
+    {
+      "id": "aronson::open-index",
+      "title": "5. The Open Index",
+      "category": "Memorized Deck Principle",
+      "book": "Memories Are Made of This",
+      "page": "pp. 28–30",
+      "summary": "Use an estimated cut plus a bottom-card glimpse to bring any freely named card to a working position without spreading faces."
+    },
+    {
+      "id": "aronson::memorization-methods",
+      "title": "Memorizing by Value, Suit & Down-Time",
+      "category": "Practice Discipline",
+      "book": "Memories Are Made of This",
+      "page": "pp. 33–36",
+      "summary": "Pair phonetic peg systems with non-sequential drills (all Aces, all 2s, etc.) and silent recitations during waiting moments."
+    }
+  ]
+}
