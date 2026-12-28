@@ -22,7 +22,7 @@ function applyReverseInFaro(d) { const t = [], b = []; for (let i = 0; i < 52; i
 
 const US_NDO = buildUSNDO();
 const SWAPPED_NDO = buildSwappedNDO();
-let DARWIN_STACK = [
+let ACTIVE_STACK = [
   'JS','KC','5C','2H','9S','AS','3H','6C','8D','AC','10S','5H','2D',
   'KD','7D','8C','3S','AD','7S','5S','QD','AH','8S','3D','7H','QH',
   '5D','7C','4H','KH','4D','10D','JC','JH','10C','JD','4S','10H','6H',
@@ -71,7 +71,7 @@ const DEFAULT_PRESENTATIONS = [
 function loadState() {
   let parsed = null;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('darwin_stack_studio_v4') || localStorage.getItem('nomad_ortiz_studio_v3');
+    const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) parsed = JSON.parse(raw);
   } catch (e) {}
   return {
@@ -92,972 +92,36 @@ function loadState() {
 }
 
 let SEED_CATALOG = {
-  "catalogName": "Folio 52 \u2014 Public Domain Catalog",
-  "schemaVersion": "v4-generic",
-  "storageNamespace": "folio52_generic_v1",
-  "bookCount": 2,
-  "books": [
-    {
-      "id": "expert-at-the-card-table",
-      "book": "The Expert at the Card Table",
-      "author": "S. W. Erdnase",
-      "year": 1902,
-      "publisher": "Frederick J. Drake & Co. (1905 printing)",
-      "schemaVersion": "v4",
-      "partial": true,
-      "scopeNote": "Public domain 1902 text (1905 Drake printing). Includes Theory, Technical Terms/Glossary, and Sleights extracted from the readable text (pp. 9\u201396), plus Table of Contents index for Legerdemain Sleights (pp. 128\u2013170) and Card Tricks (pp. 171\u2013204)."
-    },
-    {
-      "id": "memories-are-made-of-this",
-      "book": "Memories Are Made of This",
-      "author": "Simon Aronson",
-      "year": 2009,
-      "publisher": "Simon Aronson (3rd ed., designed by Andi Gladwin)",
-      "schemaVersion": "v4",
-      "partial": false,
-      "scopeNote": "Simon Aronson's Introduction to Memorized Deck Magic (1999/2002/2009), including the Aronson Stack, 5 core principles, 3 location/switch effects, memorization tips, and 2009 Shuffle Tracking bonus."
+  catalogName: 'Folio 52 — Public Domain Catalog',
+  schemaVersion: 'v4-generic',
+  storageNamespace: STORAGE_KEY,
+  bookCount: 0,
+  books: [],
+  effects: [],
+  sleights: [],
+  theory: []
+};
+
+async function loadSeedCatalog() {
+  try {
+    const res = await fetch('./catalog.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (data && typeof data === 'object') {
+      SEED_CATALOG = {
+        ...SEED_CATALOG,
+        ...data,
+        books: Array.isArray(data.books) ? data.books : [],
+        effects: Array.isArray(data.effects) ? data.effects : [],
+        sleights: Array.isArray(data.sleights) ? data.sleights : [],
+        theory: Array.isArray(data.theory) ? data.theory : []
+      };
     }
-  ],
-  "effects": [
-    {
-      "id": "teatct::the-exclusive-coterie",
-      "name": "The Exclusive Coterie",
-      "book": "The Expert at the Card Table",
-      "page": "p. 172",
-      "venue": "Table",
-      "gaffed": "Ungaffed",
-      "setup": "Partial Setup",
-      "stackImpact": "Destroys Stack",
-      "difficulty": "Advanced",
-      "summary": "Classic Erdnase card-table trick listed in Table of Contents (p. 172).",
-      "partial": true,
-      "sleightIds": [
-        "diagonal-palm-shift",
-        "blind-shuffle-top-1"
-      ]
-    },
-    {
-      "id": "teatct::the-divining-rod",
-      "name": "The Divining Rod",
-      "book": "The Expert at the Card Table",
-      "page": "p. 174",
-      "venue": "Table",
-      "gaffed": "Ungaffed",
-      "setup": "Impromptu",
-      "stackImpact": "Destroys Stack",
-      "difficulty": "Intermediate",
-      "summary": "Classic Erdnase card trick listed in Table of Contents (p. 174).",
-      "partial": true,
-      "sleightIds": [
-        "blind-shuffle-top-1"
-      ]
-    },
-    {
-      "id": "teatct::the-invisible-flight",
-      "name": "The Invisible Flight",
-      "book": "The Expert at the Card Table",
-      "page": "p. 177",
-      "venue": "Standing",
-      "gaffed": "Ungaffed",
-      "setup": "Impromptu",
-      "stackImpact": "Destroys Stack",
-      "difficulty": "Advanced",
-      "summary": "Erdnase's two-card transposition utilizing the Palm Change (TOC p. 177).",
-      "partial": true,
-      "sleightIds": [
-        "palm-change"
-      ]
-    },
-    {
-      "id": "teatct::the-prearranged-deck",
-      "name": "The Prearranged Deck",
-      "book": "The Expert at the Card Table",
-      "page": "p. 179",
-      "venue": "Standing",
-      "gaffed": "Ungaffed",
-      "setup": "Full Stack",
-      "stackImpact": "Preserves Stack",
-      "difficulty": "Intermediate",
-      "summary": "Full-deck prearrangement showcase (TOC p. 179). Pairs cleanly with the Simon Aronson Stack.",
-      "partial": true,
-      "sleightIds": [
-        "blind-shuffles-full-deck",
-        "fancy-blind-cut-1"
-      ]
-    },
-    {
-      "id": "teatct::the-traveling-cards",
-      "name": "The Traveling Cards",
-      "book": "The Expert at the Card Table",
-      "page": "p. 185",
-      "venue": "Table",
-      "gaffed": "Ungaffed",
-      "setup": "Impromptu",
-      "stackImpact": "Destroys Stack",
-      "difficulty": "Intermediate",
-      "summary": "Classic Erdnase card trick listed in Table of Contents (p. 185).",
-      "partial": true,
-      "sleightIds": [
-        "top-palm-1"
-      ]
-    },
-    {
-      "id": "teatct::the-row-of-ten-cards",
-      "name": "The Row of Ten Cards",
-      "book": "The Expert at the Card Table",
-      "page": "p. 188",
-      "venue": "Table",
-      "gaffed": "Ungaffed",
-      "setup": "Impromptu",
-      "stackImpact": "Destroys Stack",
-      "difficulty": "Intermediate",
-      "summary": "Classic Erdnase card trick listed in Table of Contents (p. 188).",
-      "partial": true,
-      "sleightIds": []
-    },
-    {
-      "id": "teatct::the-acrobatic-jacks",
-      "name": "The Acrobatic Jacks",
-      "book": "The Expert at the Card Table",
-      "page": "p. 191",
-      "venue": "Standing",
-      "gaffed": "Ungaffed",
-      "setup": "Impromptu",
-      "stackImpact": "Destroys Stack",
-      "difficulty": "Intermediate",
-      "summary": "Classic Erdnase transposition of the four Jacks (TOC p. 191).",
-      "partial": true,
-      "sleightIds": [
-        "two-handed-shift",
-        "top-change"
-      ]
-    },
-    {
-      "id": "teatct::a-mind-reading-trick",
-      "name": "A Mind Reading Trick",
-      "book": "The Expert at the Card Table",
-      "page": "p. 194",
-      "venue": "Standing",
-      "gaffed": "Ungaffed",
-      "setup": "Impromptu",
-      "stackImpact": "Preserves Stack",
-      "difficulty": "Intermediate",
-      "summary": "Classic Erdnase card trick listed in Table of Contents (p. 194).",
-      "partial": true,
-      "sleightIds": [
-        "card-thought-of-riffle"
-      ]
-    },
-    {
-      "id": "teatct::power-of-concentrated-thought",
-      "name": "Power of Concentrated Thought",
-      "book": "The Expert at the Card Table",
-      "page": "p. 196",
-      "venue": "Standing",
-      "gaffed": "Ungaffed",
-      "setup": "Impromptu",
-      "stackImpact": "Preserves Stack",
-      "difficulty": "Intermediate",
-      "summary": "Classic Erdnase card trick listed in Table of Contents (p. 196).",
-      "partial": true,
-      "sleightIds": []
-    },
-    {
-      "id": "teatct::the-acme-of-control",
-      "name": "The Acme of Control",
-      "book": "The Expert at the Card Table",
-      "page": "p. 197",
-      "venue": "Standing",
-      "gaffed": "Ungaffed",
-      "setup": "Impromptu",
-      "stackImpact": "Destroys Stack",
-      "difficulty": "Advanced",
-      "summary": "Classic Erdnase card trick listed in Table of Contents (p. 197).",
-      "partial": true,
-      "sleightIds": [
-        "blind-shuffle-selected-card"
-      ]
-    },
-    {
-      "id": "teatct::the-card-and-handkerchief",
-      "name": "The Card and Handkerchief",
-      "book": "The Expert at the Card Table",
-      "page": "p. 198",
-      "venue": "Standing",
-      "gaffed": "Ungaffed",
-      "setup": "Impromptu",
-      "stackImpact": "Destroys Stack",
-      "difficulty": "Intermediate",
-      "summary": "Classic Erdnase card trick listed in Table of Contents (p. 198).",
-      "partial": true,
-      "sleightIds": [
-        "top-palm-1"
-      ]
-    },
-    {
-      "id": "teatct::the-top-and-bottom-production",
-      "name": "The Top and Bottom Production",
-      "book": "The Expert at the Card Table",
-      "page": "p. 200",
-      "venue": "Standing",
-      "gaffed": "Ungaffed",
-      "setup": "Impromptu",
-      "stackImpact": "Preserves Stack",
-      "difficulty": "Intermediate",
-      "summary": "Classic Erdnase production of four Aces from top and bottom of the deck (TOC p. 200).",
-      "partial": true,
-      "sleightIds": [
-        "blind-shuffle-top-1"
-      ]
-    },
-    {
-      "id": "teatct::the-three-aces",
-      "name": "The Three Aces",
-      "book": "The Expert at the Card Table",
-      "page": "p. 202",
-      "venue": "Table",
-      "gaffed": "Ungaffed",
-      "setup": "Partial Setup",
-      "stackImpact": "Destroys Stack",
-      "difficulty": "Intermediate",
-      "summary": "Classic Erdnase Ace production and location effect (TOC p. 202).",
-      "partial": true,
-      "sleightIds": [
-        "bottom-deal"
-      ]
-    },
-    {
-      "id": "teatct::the-card-and-hat",
-      "name": "The Card and Hat",
-      "book": "The Expert at the Card Table",
-      "page": "p. 204",
-      "venue": "Standing",
-      "gaffed": "Ungaffed",
-      "setup": "Impromptu",
-      "stackImpact": "Destroys Stack",
-      "difficulty": "Intermediate",
-      "summary": "Classic Erdnase card trick listed in Table of Contents (p. 204).",
-      "partial": true,
-      "sleightIds": []
-    },
-    {
-      "id": "aronson::pulse-reading",
-      "name": "Pulse Reading",
-      "book": "Memories Are Made of This",
-      "page": "pp. 22\u201323",
-      "venue": "Table",
-      "gaffed": "Ungaffed",
-      "setup": "Full Stack",
-      "stackImpact": "Preserves Stack",
-      "difficulty": "Beginner",
-      "summary": "Spectator cuts off a packet from the top of the Aronson stack, looks at the face card, shuffles, and spreads; secret counting of the spread reveals the exact original cut-to card.",
-      "partial": false,
-      "sleightIds": []
-    },
-    {
-      "id": "aronson::center-cut-location",
-      "name": "Center Cut Location",
-      "book": "Memories Are Made of This",
-      "page": "p. 24",
-      "venue": "Table",
-      "gaffed": "Ungaffed",
-      "setup": "Full Stack",
-      "stackImpact": "Preserves Stack",
-      "difficulty": "Intermediate",
-      "summary": "Uses the Endpoint principle: the card with the highest stack number in a withdrawn center block is the original cut-to selection.",
-      "partial": false,
-      "sleightIds": []
-    },
-    {
-      "id": "aronson::five-card-location",
-      "name": "Five Card Location",
-      "book": "Memories Are Made of This",
-      "page": "p. 25",
-      "venue": "Table",
-      "gaffed": "Ungaffed",
-      "setup": "Full Stack",
-      "stackImpact": "Preserves Stack",
-      "difficulty": "Intermediate",
-      "summary": "Note the relative position (1st\u20135th from the face) of a pointed-to protruding card, then match it against the sorted stack numbers of the five returned cards.",
-      "partial": false,
-      "sleightIds": []
-    },
-    {
-      "id": "aronson::named-triumph",
-      "name": "Named Triumph",
-      "book": "Memories Are Made of This",
-      "page": "p. 29",
-      "venue": "Table",
-      "gaffed": "Ungaffed",
-      "setup": "Full Stack",
-      "stackImpact": "Preserves Stack",
-      "difficulty": "Advanced",
-      "summary": "Open Index application: bring a freely named card to the top via estimation cut and glimpse adjustment, then execute a Triumph shuffle leaving it face up.",
-      "partial": false,
-      "sleightIds": []
-    },
-    {
-      "id": "aronson::shuffle-tracking-2009",
-      "name": "Shuffle Tracking (2009 Bonus)",
-      "book": "Memories Are Made of This",
-      "page": "pp. 46\u201352",
-      "venue": "Standing",
-      "gaffed": "Ungaffed (Pocket Divider Switch)",
-      "setup": "Full Stack",
-      "stackImpact": "Preserves Stack",
-      "difficulty": "Intermediate",
-      "summary": "Glimpse a freely peeked card, switch in a pocketed Aronson stack using a divider, and deal bunches face up until the target card's exact position arrives face down.",
-      "partial": false,
-      "sleightIds": []
-    }
-  ],
-  "sleights": [
-    {
-      "id": "blind-shuffle-top-1",
-      "name": "Blind Shuffle I: Retain Top Stock",
-      "category": "Shuffles",
-      "difficulty": "Beginner",
-      "book": "The Expert at the Card Table",
-      "page": "p. 30",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 30",
-          "note": "Under cut about half deck, in-jog first card and shuffle off. Under cut to in-jog and throw on top."
-        }
-      ]
-    },
-    {
-      "id": "blind-shuffle-top-2",
-      "name": "Blind Shuffle II: Retain Top Stock & Shuffle Whole Deck",
-      "category": "Shuffles",
-      "difficulty": "Intermediate",
-      "book": "The Expert at the Card Table",
-      "page": "p. 31",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 31",
-          "note": "Under cut about 3/4, in-jog first card and shuffle off. Under cut 3/4 forming break at in-jog, shuffle off to break and throw balance on top."
-        }
-      ]
-    },
-    {
-      "id": "blind-shuffle-bottom-3",
-      "name": "Blind Shuffle III: Retain Bottom Stock & Shuffle Whole Deck",
-      "category": "Shuffles",
-      "difficulty": "Intermediate",
-      "book": "The Expert at the Card Table",
-      "page": "p. 32",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 32",
-          "note": "Under cut 3/4, shuffle off 2/3, in-jog one card and throw balance on top. Under cut to include in-jog card and shuffle off."
-        }
-      ]
-    },
-    {
-      "id": "blind-riffle-top-1",
-      "name": "Blind Riffle I: Retain Top Stock",
-      "category": "Shuffles",
-      "difficulty": "Intermediate",
-      "book": "The Expert at the Card Table",
-      "page": "p. 34",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 34",
-          "note": "Upper cut half, in-jog top card of left packet, riffle left faster so top stock remains intact with one extra card on top."
-        }
-      ]
-    },
-    {
-      "id": "blind-riffle-bottom-2",
-      "name": "Blind Riffle II: Retain Bottom Stock",
-      "category": "Shuffles",
-      "difficulty": "Beginner",
-      "book": "The Expert at the Card Table",
-      "page": "p. 36",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 36",
-          "note": "Release bottom stock first with left thumb, then continue riffling remaining cards normally and square up."
-        }
-      ]
-    },
-    {
-      "id": "blind-cut-1",
-      "name": "Blind Cut I: Retain Bottom Stock (Top Losing One)",
-      "category": "Cuts",
-      "difficulty": "Beginner",
-      "book": "The Expert at the Card Table",
-      "page": "p. 39",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 39",
-          "note": "Pull out upper portion with right hand while retaining top card on left packet with index finger tip; drop left, swing right on top."
-        }
-      ]
-    },
-    {
-      "id": "blind-cut-2",
-      "name": "Blind Cut II: Retain Complete Stock",
-      "category": "Cuts",
-      "difficulty": "Beginner",
-      "book": "The Expert at the Card Table",
-      "page": "p. 40",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 40",
-          "note": "Draw out under portion rapidly with left hand toward dealer; right follows slowly dropping top portion back on top."
-        }
-      ]
-    },
-    {
-      "id": "blind-cut-3",
-      "name": "Blind Cut III: Retain Top Stock",
-      "category": "Cuts",
-      "difficulty": "Intermediate",
-      "book": "The Expert at the Card Table",
-      "page": "p. 41",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 41",
-          "note": "Draw off top stock, drop, replace bottom on top holding a break, run-cut small packets to break, throw balance on top."
-        }
-      ]
-    },
-    {
-      "id": "blind-cut-4",
-      "name": "Blind Cut IV: Retain Bottom Stock",
-      "category": "Cuts",
-      "difficulty": "Intermediate",
-      "book": "The Expert at the Card Table",
-      "page": "p. 42",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 42",
-          "note": "Draw out bottom stock, drop top, replace bottom on top holding a break, run-cut to break, throw balance on top."
-        }
-      ]
-    },
-    {
-      "id": "fancy-blind-cut-1",
-      "name": "Fancy Blind Cut I (3-Throw)",
-      "category": "Cuts",
-      "difficulty": "Intermediate",
-      "book": "The Expert at the Card Table",
-      "page": "p. 44",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 44",
-          "note": "Three-packet false cut retaining the entire order of the deck."
-        }
-      ]
-    },
-    {
-      "id": "fancy-blind-cut-2",
-      "name": "Fancy Blind Cut II (4-Throw)",
-      "category": "Cuts",
-      "difficulty": "Advanced",
-      "book": "The Expert at the Card Table",
-      "page": "p. 45",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 45",
-          "note": "Four-packet false cut retaining the entire order of the deck."
-        }
-      ]
-    },
-    {
-      "id": "one-handed-fancy-true-cut",
-      "name": "One-Handed Fancy True Cut",
-      "category": "Cuts",
-      "difficulty": "Intermediate",
-      "book": "The Expert at the Card Table",
-      "page": "p. 46",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 46",
-          "note": "Hook up top portion with right second fingertip and drop packets cleanly."
-        }
-      ]
-    },
-    {
-      "id": "crimp-locate-cut",
-      "name": "Locate Cut by Crimp",
-      "category": "Crimps",
-      "difficulty": "Beginner",
-      "book": "The Expert at the Card Table",
-      "page": "p. 48",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 48",
-          "note": "Concave or convex crimp in the under packet so the cut naturally finds the break."
-        }
-      ]
-    },
-    {
-      "id": "jog-locate-cut",
-      "name": "Locate Cut by Jog",
-      "category": "Controls",
-      "difficulty": "Beginner",
-      "book": "The Expert at the Card Table",
-      "page": "p. 50",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 50",
-          "note": "Leave a card slightly protruding at the side or end to locate the cut by touch."
-        }
-      ]
-    },
-    {
-      "id": "bottom-deal",
-      "name": "Bottom Dealing (Two-Handed)",
-      "category": "Deals",
-      "difficulty": "Advanced",
-      "book": "The Expert at the Card Table",
-      "page": "p. 52",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 52",
-          "note": "Push top card slightly over as cover; third finger pushes bottom card out as left thumb draws top back."
-        }
-      ]
-    },
-    {
-      "id": "top-bottom-deal-one-hand",
-      "name": "Top & Bottom Dealing (One Hand)",
-      "category": "Deals",
-      "difficulty": "Advanced",
-      "book": "The Expert at the Card Table",
-      "page": "p. 56",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 56",
-          "note": "Single-handed top and bottom deals concealed by the natural swing of the hand toward each player."
-        }
-      ]
-    },
-    {
-      "id": "second-deal",
-      "name": "Second Dealing",
-      "category": "Deals",
-      "difficulty": "Advanced",
-      "book": "The Expert at the Card Table",
-      "page": "p. 58",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 58",
-          "note": "Push top and second cards slightly together; right hand takes second as left thumb retracts top."
-        }
-      ]
-    },
-    {
-      "id": "stock-shuffling",
-      "name": "Erdnase System of Stock Shuffling",
-      "category": "Shuffles",
-      "difficulty": "Intermediate",
-      "book": "The Expert at the Card Table",
-      "page": "p. 68",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 68",
-          "note": "Two-, three-, four-, five-, and twelve-card stocks using jogs, breaks, runs, and throws."
-        }
-      ]
-    },
-    {
-      "id": "cull-shuffling",
-      "name": "Erdnase System of Cull Shuffling",
-      "category": "Shuffles",
-      "difficulty": "Intermediate",
-      "book": "The Expert at the Card Table",
-      "page": "p. 78",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 78",
-          "note": "Gather desired cards from scattered positions to the bottom during an ordinary-looking hand shuffle."
-        }
-      ]
-    },
-    {
-      "id": "top-palm-1",
-      "name": "Top Palm (First & Second Methods)",
-      "category": "Palming",
-      "difficulty": "Intermediate",
-      "book": "The Expert at the Card Table",
-      "page": "p. 83",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 83",
-          "note": "Left little finger lifts top cards into right palm while squaring up the deck."
-        }
-      ]
-    },
-    {
-      "id": "bottom-palm-1",
-      "name": "Bottom Palm (First & Second Methods)",
-      "category": "Palming",
-      "difficulty": "Intermediate",
-      "book": "The Expert at the Card Table",
-      "page": "p. 86",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 86",
-          "note": "Grip corner of bottom cards and pivot them into left palm while dropping deck to be cut."
-        }
-      ]
-    },
-    {
-      "id": "bottom-palm-riffle",
-      "name": "Bottom Palm When Cards Are Riffled",
-      "category": "Palming",
-      "difficulty": "Advanced",
-      "book": "The Expert at the Card Table",
-      "page": "p. 90",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 90",
-          "note": "Tilt deck on end to square up on the table, then pivot bottom cards into left palm."
-        }
-      ]
-    },
-    {
-      "id": "two-handed-shift",
-      "name": "Two-Handed Shift (TOC)",
-      "category": "Controls",
-      "difficulty": "Advanced",
-      "book": "The Expert at the Card Table",
-      "page": "p. 97",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 97",
-          "note": "Listed in Table of Contents."
-        }
-      ]
-    },
-    {
-      "id": "erdnase-shift-one-hand",
-      "name": "Erdnase Shift (One Hand, TOC)",
-      "category": "Controls",
-      "difficulty": "Advanced",
-      "book": "The Expert at the Card Table",
-      "page": "p. 99",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 99",
-          "note": "Listed in Table of Contents."
-        }
-      ]
-    },
-    {
-      "id": "diagonal-palm-shift",
-      "name": "The Diagonal Palm Shift (TOC)",
-      "category": "Controls",
-      "difficulty": "Advanced",
-      "book": "The Expert at the Card Table",
-      "page": "p. 137",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 137",
-          "note": "Legerdemain section (TOC p. 137)."
-        }
-      ]
-    },
-    {
-      "id": "blind-shuffle-selected-card",
-      "name": "Blind Shuffle for Securing Selected Card (TOC)",
-      "category": "Shuffles",
-      "difficulty": "Intermediate",
-      "book": "The Expert at the Card Table",
-      "page": "p. 141",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 141",
-          "note": "Legerdemain section (TOC p. 141)."
-        }
-      ]
-    },
-    {
-      "id": "top-change",
-      "name": "The Top Change (TOC)",
-      "category": "Switches",
-      "difficulty": "Intermediate",
-      "book": "The Expert at the Card Table",
-      "page": "p. 147",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 147",
-          "note": "Legerdemain section (TOC p. 147)."
-        }
-      ]
-    },
-    {
-      "id": "palm-change",
-      "name": "The Palm Change (TOC)",
-      "category": "Switches",
-      "difficulty": "Advanced",
-      "book": "The Expert at the Card Table",
-      "page": "p. 149",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 149",
-          "note": "Legerdemain section (TOC p. 149)."
-        }
-      ]
-    },
-    {
-      "id": "blind-shuffles-full-deck",
-      "name": "Blind Shuffles Retaining Entire Order (Methods 1\u20135, TOC)",
-      "category": "Shuffles",
-      "difficulty": "Advanced",
-      "book": "The Expert at the Card Table",
-      "page": "p. 159",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 159",
-          "note": "Legerdemain section (TOC pp. 159\u2013165)."
-        }
-      ]
-    },
-    {
-      "id": "card-thought-of-riffle",
-      "name": "Determining a Card Thought Of (By the Riffle, TOC)",
-      "category": "Revelations",
-      "difficulty": "Intermediate",
-      "book": "The Expert at the Card Table",
-      "page": "p. 166",
-      "sources": [
-        {
-          "book": "The Expert at the Card Table",
-          "page": "p. 166",
-          "note": "Legerdemain section (TOC p. 166)."
-        }
-      ]
-    },
-    {
-      "id": "pocket-divider-deck-switch",
-      "name": "Pocket Divider Deck Switch",
-      "category": "Switches",
-      "difficulty": "Beginner",
-      "book": "Memories Are Made of This",
-      "page": "pp. 47\u201348",
-      "sources": [
-        {
-          "book": "Memories Are Made of This",
-          "page": "pp. 47\u201348",
-          "note": "Keep a memorized deck loose in pocket with a cardboard/comb divider separating it from the working deck."
-        }
-      ]
-    }
-  ],
-  "theory": [
-    {
-      "id": "teatct::primary-accomplishments",
-      "title": "Primary Accomplishments",
-      "category": "Core Principle",
-      "book": "The Expert at the Card Table",
-      "page": "p. 21",
-      "summary": "The first acquirement is proficiency at blind shuffling and cutting. No single sleight is effective if you cannot protect the deck before or after it."
-    },
-    {
-      "id": "teatct::uniformity-of-action",
-      "title": "Uniformity of Action",
-      "category": "Core Principle",
-      "book": "The Expert at the Card Table",
-      "page": "p. 22",
-      "summary": "Keep grip, speed, and rhythm identical whether an action is true or blind. Any departure from your customary manner invites suspicion."
-    },
-    {
-      "id": "teatct::deportment",
-      "title": "Deportment & Restraint",
-      "category": "Core Principle",
-      "book": "The Expert at the Card Table",
-      "page": "p. 22",
-      "summary": "Maintain a quiet, unostentatious demeanor and gentlemanly reserve. Suppress emotion over outcomes and avoid unnecessary displays of dexterity."
-    },
-    {
-      "id": "teatct::effect-of-suspicion",
-      "title": "Effect of Suspicion",
-      "category": "Psychology",
-      "book": "The Expert at the Card Table",
-      "page": "p. 24",
-      "summary": "Even mere suspicion of skill destroys the illusion of even chances. Alertness is normal; suspicion of manipulation ends the advantage."
-    },
-    {
-      "id": "teatct::acquiring-the-art",
-      "title": "Practice Setup & Hands",
-      "category": "Practice Discipline",
-      "book": "The Expert at the Card Table",
-      "page": "p. 24",
-      "summary": "Practice seated naturally at a card table with a mirror opposite. Use new, thin, flexible cards; hand size matters far less than keeping hands moderately soft and dry."
-    },
-    {
-      "id": "teatct::importance-of-details",
-      "title": "Importance of Details",
-      "category": "Core Principle",
-      "book": "The Expert at the Card Table",
-      "page": "p. 25",
-      "summary": "Nothing is too trivial if it avoids suspicion or refines execution. Plan and practice lead-ins and transitions until they become mechanical."
-    },
-    {
-      "id": "teatct::term-stock",
-      "title": "Term: Stock",
-      "category": "Glossary",
-      "book": "The Expert at the Card Table",
-      "page": "p. 25",
-      "summary": "That portion of the deck containing certain cards placed in a particular order for dealing, or desired cards placed at top or bottom."
-    },
-    {
-      "id": "teatct::term-run",
-      "title": "Term: Run",
-      "category": "Glossary",
-      "book": "The Expert at the Card Table",
-      "page": "p. 26",
-      "summary": "To draw off one card at a time during the process of the hand shuffle."
-    },
-    {
-      "id": "teatct::term-jog",
-      "title": "Term: Jog (In-Jog / Out-Jog)",
-      "category": "Glossary",
-      "book": "The Expert at the Card Table",
-      "page": "p. 26",
-      "summary": "A card protruding about a quarter of an inch to fix a location: over the little finger (in-jog) or over the first finger (out-jog)."
-    },
-    {
-      "id": "teatct::term-break",
-      "title": "Term: Break",
-      "category": "Glossary",
-      "book": "The Expert at the Card Table",
-      "page": "p. 26",
-      "summary": "A space or division of 1/8 to 1/4 inch held in the deck by thumb or finger to throw packets intact."
-    },
-    {
-      "id": "teatct::term-throw",
-      "title": "Term: Throw",
-      "category": "Glossary",
-      "book": "The Expert at the Card Table",
-      "page": "p. 27",
-      "summary": "To pass a packet of cards from right hand to left in one group during a shuffle, retaining their order."
-    },
-    {
-      "id": "teatct::term-cull",
-      "title": "Term: Cull",
-      "category": "Glossary",
-      "book": "The Expert at the Card Table",
-      "page": "p. 27",
-      "summary": "To gather desired cards from various positions in the deck to the bottom during an ordinary-looking shuffle."
-    },
-    {
-      "id": "teatct::term-shift",
-      "title": "Term: Shift",
-      "category": "Glossary",
-      "book": "The Expert at the Card Table",
-      "page": "p. 28",
-      "summary": "To return the two portions of the deck to the positions occupied before the cut was made."
-    },
-    {
-      "id": "teatct::term-crimp",
-      "title": "Term: Crimp",
-      "category": "Glossary",
-      "book": "The Expert at the Card Table",
-      "page": "p. 28",
-      "summary": "To bend one or a number of cards so that they may be distinguished or located by touch."
-    },
-    {
-      "id": "aronson::secret-identity",
-      "title": "Stack Number as Secret Identity",
-      "category": "Core Principle",
-      "book": "Memories Are Made of This",
-      "page": "pp. 9\u201311",
-      "summary": "Each card's stack number acts as a hidden second identity, allowing invisible divisions (high/low, odd/even, modular endings) that survive face-up spreads."
-    },
-    {
-      "id": "aronson::no-formula-substitute",
-      "title": "No Substitute for Memorization",
-      "category": "Practice Discipline",
-      "book": "Memories Are Made of This",
-      "page": "pp. 17\u201318",
-      "summary": "Mathematical formula stacks slow you down under fire. Instant, unassisted recall frees attention for patter, pacing, and layered calculations."
-    },
-    {
-      "id": "aronson::secret-groups",
-      "title": "1. Secret Groups & Floating Breakpoints",
-      "category": "Memorized Deck Principle",
-      "book": "Memories Are Made of This",
-      "page": "pp. 20\u201321",
-      "summary": "Divide the deck by stack numbers into uneven or floating groups (using a glimpsed key card) so shuffling inside groups preserves order."
-    },
-    {
-      "id": "aronson::counting-principle",
-      "title": "2. Counting Principle",
-      "category": "Memorized Deck Principle",
-      "book": "Memories Are Made of This",
-      "page": "pp. 22\u201323",
-      "summary": "Secretly counting the cards in a cut-off packet immediately identifies its original face card via the stack."
-    },
-    {
-      "id": "aronson::endpoints-principle",
-      "title": "3. Endpoints Principle",
-      "category": "Memorized Deck Principle",
-      "book": "Memories Are Made of This",
-      "page": "pp. 24\u201325",
-      "summary": "In a contiguous block, the highest stack number is the face card and the lowest is the top card; relative rank also works across shuffled subsets."
-    },
-    {
-      "id": "aronson::mathematical-principles",
-      "title": "4. Mathematical Principles",
-      "category": "Memorized Deck Principle",
-      "book": "Memories Are Made of This",
-      "page": "pp. 26\u201327",
-      "summary": "Known positions simplify clock cuts, faro tracking, binary counts, and stay-stack relationships while keeping math invisible to spectators."
-    },
-    {
-      "id": "aronson::open-index",
-      "title": "5. The Open Index",
-      "category": "Memorized Deck Principle",
-      "book": "Memories Are Made of This",
-      "page": "pp. 28\u201330",
-      "summary": "Use an estimated cut plus a bottom-card glimpse to bring any freely named card to a working position without spreading faces."
-    },
-    {
-      "id": "aronson::memorization-methods",
-      "title": "Memorizing by Value, Suit & Down-Time",
-      "category": "Practice Discipline",
-      "book": "Memories Are Made of This",
-      "page": "pp. 33\u201336",
-      "summary": "Pair phonetic peg systems with non-sequential drills (all Aces, all 2s, etc.) and silent recitations during waiting moments."
-    }
-  ]
+  } catch (err) {
+    console.warn('Could not load ./catalog.json:', err);
+    showToast('Could not load catalog.json — open via web host or local server.');
+  }
 }
-;
 let state = null;
 function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
@@ -1071,105 +135,225 @@ function showToast(msg) {
   window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
 }
 
-// Pass 5: Overview Hub Dashboards (Deck, Repertoire, Craft) + Live Drawer Stats
-function updateDrawerStats() {
-  const locked = DARWIN_STACK.filter(c => state.lockedCards[c] === 'locked').length;
-  const stObj = getActiveStackObj();
-  const dkPill = document.getElementById('dr-stat-deck-pill');
-  const dkTxt = document.getElementById('dr-stat-deck');
-  if (dkPill) dkPill.textContent = `${locked}/52`;
-  if (dkTxt) dkTxt.textContent = `${stObj.name} • ${Object.keys(state.stackNotes || {}).length} pegs`;
+// Pass 5: Overview Hub Dashboards (Deck, Repertoire, Craft) & Full Calendar Export
+function exportCalendarICS() {
+  const sessions = state.practiceLog || [];
+  if (!sessions.length) { showToast('No sessions to export.'); return; }
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Folio 52//Practice Calendar//EN'
+  ];
+  sessions.forEach((s, i) => {
+    const d = String(s.date || todayISO()).replace(/-/g, '');
+    const uid = `f52-${i}-${d}@folio52.app`;
+    const summary = String(s.label || s.title || 'Practice Session').replace(/[,;\n]/g, ' ');
+    lines.push('BEGIN:VEVENT', `UID:${uid}`, `DTSTAMP:${d}T090000Z`, `DTSTART;VALUE=DATE:${d}`, `SUMMARY:${summary}`, 'END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'folio-52-practice.ics';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Exported .ics calendar.');
+}
 
-  const slTotal = state.sleights.length;
-  const slMastered = state.sleights.filter(s => (Number(s.proficiency) || 0) >= 4).length;
-  const rpPill = document.getElementById('dr-stat-rep-pill');
-  const rpTxt = document.getElementById('dr-stat-rep');
-  if (rpPill) rpPill.textContent = `${state.routines.length} sets`;
-  if (rpTxt) rpTxt.textContent = `${state.effects.length} effects • ${slMastered}/${slTotal} mastered`;
+const KNOWN_BOOK_META = {
+  'The Expert at the Card Table': { author: 'S. W. Erdnase', year: 1902 },
+  'Memories Are Made of This': { author: 'Simon Aronson', year: 2009 }
+};
+let repBarScope = 'active';
+let craftDailyOffset = 0;
 
-  const crPill = document.getElementById('dr-stat-craft-pill');
-  const crTxt = document.getElementById('dr-stat-craft');
-  if (crPill) crPill.textContent = `${state.presentations.length} scripts`;
-  if (crTxt) crTxt.textContent = `${state.theory.length} principles`;
-
-  const dueToday = (state.practiceLog || []).filter(p => p.date === todayISO() && !p.done).length;
-  const clPill = document.getElementById('dr-stat-cal-pill');
-  const clTxt = document.getElementById('dr-stat-cal');
-  if (clPill) clPill.textContent = `${dueToday} today`;
-  if (clTxt) clTxt.textContent = `${(state.practiceLog || []).filter(p => p.done).length} completed • .ics ready`;
+function jumpToDrill(rangeVal) {
+  const sel = document.getElementById('drill-range');
+  if (sel && rangeVal) sel.value = rangeVal;
+  navigate('deck', 'drill');
+  loadNextDrill();
+}
+function jumpToCatalogBook(bookName) {
+  const sel = document.getElementById('cat-book');
+  const q = document.getElementById('cat-search');
+  if (q) q.value = '';
+  if (sel) sel.value = bookName || 'ALL';
+  navigate('repertoire', 'catalog');
+  renderCatalog();
+}
+function jumpToTheoryBook(bookName) {
+  const sel = document.getElementById('theory-book-select');
+  const q = document.getElementById('theory-search');
+  if (q) q.value = '';
+  theoryBook = bookName || 'ALL';
+  if (sel) sel.value = theoryBook;
+  navigate('craft', 'theory');
+  renderTheory();
+}
+function jumpToSleightsFiltered(sortVal, queryStr = '', scopeVal = null) {
+  const sSel = document.getElementById('sleight-sort');
+  const qInp = document.getElementById('sleight-search');
+  if (sSel && sortVal) sSel.value = sortVal;
+  if (qInp) qInp.value = queryStr;
+  if (scopeVal) { sleightScope = scopeVal; sleightScopeUserSet = true; }
+  navigate('repertoire', 'sleights');
+  renderSleights();
+}
+function openCardQuickModal(pos) {
+  const code = ACTIVE_STACK[pos - 1];
+  if (!code) return;
+  const st = state.lockedCards[code] || '';
+  const note = state.stackNotes[code] || '';
+  openModal(`#${pos} ${code}`, `
+    <div class="col">
+      <div class="row-between">
+        <div class="row">${renderBikeChip(code, 'lg')}<span class="mono muted" style="font-size:12px;">Position #${pos}</span></div>
+        ${getActiveStackObj().hasMirrorPairs ? `<span class="pill">Mirror #${53 - pos} (${ACTIVE_STACK[52 - pos]})</span>` : ''}
+      </div>
+      <div class="row" style="gap:6px;">
+        <button type="button" data-qst="locked" class="btn sm grow ${st === 'locked' ? 'green-outline' : ''}">✓ Locked</button>
+        <button type="button" data-qst="needs" class="btn sm grow ${st === 'needs' ? 'danger' : ''}">! Needs Work</button>
+        <button type="button" data-qst="" class="btn sm grow ${!st ? 'primary' : ''}">○ Unseen</button>
+      </div>
+      <form id="qcard-form" class="col">
+        <label class="muted" style="font-size:11px;">Peg / Mnemonic Note</label>
+        <textarea name="note" rows="3" class="textarea" placeholder="Add peg or association...">${esc(note)}</textarea>
+        <button type="submit" class="btn primary full">Save</button>
+      </form>
+    </div>
+  `);
+  document.querySelectorAll('[data-qst]').forEach(btn => btn.addEventListener('click', () => {
+    const v = btn.dataset.qst;
+    if (v) state.lockedCards[code] = v; else delete state.lockedCards[code];
+    saveState(); renderStackChart(); renderDeckOverview(); openCardQuickModal(pos);
+  }));
+  document.getElementById('qcard-form').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const v = new FormData(ev.target).get('note').trim();
+    if (v) state.stackNotes[code] = v; else delete state.stackNotes[code];
+    saveState(); renderStackChart(); renderDeckOverview(); closeModal(); showToast(`Saved #${pos} ${code}.`);
+  });
+}
+function getRoutineSleightIds() {
+  const used = new Set();
+  state.routines.forEach(r => (r.effects || []).forEach(ef => (ef.beats || []).forEach(b => {
+    const s = findSleightForBeat(b);
+    if (s) used.add(s.id);
+  })));
+  return used;
+}
+function getDaysSince(iso) {
+  if (!iso) return 999;
+  const t = new Date(iso + 'T00:00:00');
+  if (isNaN(t.getTime())) return 999;
+  return Math.floor((new Date(todayISO() + 'T00:00:00') - t) / 86400000);
 }
 
 function renderDeckOverview() {
   const el = document.getElementById('tab-deck-home');
   if (!el) return;
   const stObj = getActiveStackObj();
-  const locked = DARWIN_STACK.filter(c => state.lockedCards[c] === 'locked').length;
-  const needs = DARWIN_STACK.filter(c => state.lockedCards[c] === 'needs').length;
-  const pegs = DARWIN_STACK.filter(c => state.stackNotes[c]).length;
+  const locked = ACTIVE_STACK.filter(c => state.lockedCards[c] === 'locked').length;
+  const needs = ACTIVE_STACK.filter(c => state.lockedCards[c] === 'needs').length;
+  const pegs = ACTIVE_STACK.filter(c => state.stackNotes[c]).length;
   const pct = Math.round((locked / 52) * 100);
-  const needsPct = Math.round((needs / 52) * 100);
 
   const quarters = [
-    { lbl: 'Q1 (1–13)', s: 0, e: 13 },
-    { lbl: 'Q2 (14–26)', s: 13, e: 26 },
-    { lbl: 'Q3 (27–39)', s: 26, e: 39 },
-    { lbl: 'Q4 (40–52)', s: 39, e: 52 }
+    { id: 'q1', lbl: 'Q1 (1–13)', s: 0, e: 13 },
+    { id: 'q2', lbl: 'Q2 (14–26)', s: 13, e: 26 },
+    { id: 'q3', lbl: 'Q3 (27–39)', s: 26, e: 39 },
+    { id: 'q4', lbl: 'Q4 (40–52)', s: 39, e: 52 }
   ].map(q => {
-    const slice = DARWIN_STACK.slice(q.s, q.e);
+    const slice = ACTIVE_STACK.slice(q.s, q.e);
     const lck = slice.filter(c => state.lockedCards[c] === 'locked').length;
     const nd = slice.filter(c => state.lockedCards[c] === 'needs').length;
-    return { ...q, lck, nd, pct: Math.round((lck / 13) * 100) };
+    return { ...q, lck, nd, left: 13 - lck, pct: Math.round((lck / 13) * 100) };
   });
 
-  const hmHtml = DARWIN_STACK.map((c, i) => {
+  const nextQ = quarters.find(q => q.lck < 13) || null;
+  let focusLabel = 'Next Up', focusTitle = '', focusSub = '', focusBtnTxt = '', focusAction = '';
+  if (needs > 0) {
+    focusTitle = `Review ${needs} flagged card${needs === 1 ? '' : 's'}`;
+    focusSub = 'Clear your Needs Work pile before adding new positions.';
+    focusBtnTxt = 'Drill Needs Work →';
+    focusAction = 'drill:needs';
+  } else if (nextQ) {
+    focusTitle = `Finish ${nextQ.lbl} — ${nextQ.left} left`;
+    focusSub = `${nextQ.lck}/13 locked in this quarter (${locked}/52 total).`;
+    focusBtnTxt = `Drill ${nextQ.lbl.split(' ')[0]} →`;
+    focusAction = `drill:${nextQ.id}`;
+  } else {
+    focusTitle = 'Full 52/52 locked in!';
+    focusSub = 'Keep recall under 1.8s with Speed Sorter and Open Index.';
+    focusBtnTxt = 'Speed Sorter →';
+    focusAction = 'go:deck:lab';
+  }
+
+  const paceVal = sorterTimes.length
+    ? (sorterTimes.reduce((a, b) => a + b, 0) / sorterTimes.length).toFixed(1) + 's'
+    : (drillTotal > 0 ? Math.round((drillCorrect / drillTotal) * 100) + '%' : 'Ready');
+  const paceSub = sorterTimes.length ? 'Sorter avg speed' : (drillTotal > 0 ? `${drillCorrect}/${drillTotal} drill acc` : 'Aronson Lab');
+
+  const hmHtml = ACTIVE_STACK.map((c, i) => {
     const st = state.lockedCards[c] || '';
-    return `<div class="hm-cell ${st}" title="#${i + 1} ${c}${state.stackNotes[c] ? ' • ' + esc(state.stackNotes[c]) : ''}">${i + 1}</div>`;
+    return `<button type="button" data-hm-pos="${i + 1}" class="hm-cell ${st}" title="#${i + 1} ${c}${state.stackNotes[c] ? ' • ' + esc(state.stackNotes[c]) : ''}">${i + 1}</button>`;
   }).join('');
 
   el.innerHTML = `
     <div class="section-head">
       <div>
         <h2>${esc(stObj.name)}</h2>
-        <p>${stObj.hasMirrorPairs ? 'Stay Stack Mirror Symmetry Active (p ↔ 53−p)' : 'Custom Stack Order Active'}</p>
+        <p>${stObj.hasMirrorPairs ? 'Stay Stack Mirror Symmetry (p ↔ 53−p)' : 'Memorized Deck Overview'}</p>
       </div>
-      <div class="row wrap">
-        <button type="button" data-go="deck:drill" class="btn primary">Start Drill</button>
-        <button type="button" data-go="deck:chart" class="btn">Open Chart</button>
-        <button type="button" data-go="deck:faro" class="btn">Faro Lab</button>
+    </div>
+
+    <div class="focus-card">
+      <div class="row-between wrap">
+        <div>
+          <div class="section-label">${focusLabel}</div>
+          <h3 style="margin:3px 0 0;font-size:16px;color:var(--text);">${esc(focusTitle)}</h3>
+          <p class="muted" style="margin:2px 0 0;font-size:12px;">${esc(focusSub)}</p>
+        </div>
+        <div class="row wrap">
+          <button type="button" data-focus="${focusAction}" class="btn primary">${focusBtnTxt}</button>
+          <button type="button" data-go="deck:lab" class="btn">Aronson Lab</button>
+        </div>
       </div>
     </div>
 
     <div class="hub-grid-4">
-      <div class="kpi-card"><span class="kpi-lbl">Memorized</span><span class="kpi-val green">${locked}/52</span><span class="kpi-sub">${pct}% locked in</span></div>
-      <div class="kpi-card"><span class="kpi-lbl">Needs Work</span><span class="kpi-val red">${needs}</span><span class="kpi-sub">Flagged for drill</span></div>
-      <div class="kpi-card"><span class="kpi-lbl">Card Pegs</span><span class="kpi-val">${pegs}/52</span><span class="kpi-sub">${Math.round((pegs / 52) * 100)}% annotated</span></div>
-      <div class="kpi-card"><span class="kpi-lbl">Active Stacks</span><span class="kpi-val">${getAllStacks().length}</span><span class="kpi-sub">${(state.customStacks || []).length} custom</span></div>
+      <button type="button" data-go="deck:chart" class="kpi-card clickable"><span class="kpi-chev">›</span><span class="kpi-lbl">Memorized</span><span class="kpi-val green">${locked}/52</span><span class="kpi-sub">${pct}% locked in</span></button>
+      <button type="button" data-drill="needs" class="kpi-card clickable"><span class="kpi-chev">›</span><span class="kpi-lbl">Needs Work</span><span class="kpi-val ${needs ? 'red' : ''}">${needs}</span><span class="kpi-sub">Flagged for drill</span></button>
+      <button type="button" data-go="deck:chart" class="kpi-card clickable"><span class="kpi-chev">›</span><span class="kpi-lbl">Card Pegs</span><span class="kpi-val">${pegs}/52</span><span class="kpi-sub">${Math.round((pegs / 52) * 100)}% annotated</span></button>
+      <button type="button" data-go="deck:lab" class="kpi-card clickable"><span class="kpi-chev">›</span><span class="kpi-lbl">Recall Pace</span><span class="kpi-val mono">${paceVal}</span><span class="kpi-sub">${paceSub}</span></button>
     </div>
 
     <div class="grid-2">
       <div class="card">
-        <div class="row-between"><h3 class="section-label">1–52 Memorization Heatmap</h3><span class="muted mono" style="font-size:10px;">Tap Chart to edit</span></div>
-        <div class="heatmap-52">${hmHtml}</div>
-        <div class="legend-row">
-          <span><span class="legend-dot" style="background:#22c55e;"></span>Locked (${locked})</span>
-          <span><span class="legend-dot" style="background:#ef4444;"></span>Needs Work (${needs})</span>
-          <span><span class="legend-dot" style="background:var(--dim);"></span>Unseen (${52 - locked - needs})</span>
+        <div class="row-between"><h3 class="section-label">Quarter Progress</h3><span class="muted" style="font-size:10px;">Tap a quarter to drill</span></div>
+        <div class="col" style="gap:6px;">
+          ${quarters.map(q => `
+            <button type="button" data-drill="${q.id}" class="bar-row clickable">
+              <div class="row-between" style="font-size:12px;"><strong>${q.lbl}</strong><span class="muted mono">${q.lck}/13 (${q.pct}%) ›</span></div>
+              <div class="bar-track"><div class="bar-fill ${q.pct === 100 ? 'ok' : q.pct >= 50 ? 'lime' : q.pct > 0 ? 'warn' : 'dim'}" style="width:${q.pct}%"></div></div>
+            </button>
+          `).join('')}
+        </div>
+        <div class="row wrap divider-top">
+          <button type="button" data-go="deck:acaan" class="btn sm grow">ACAAN</button>
+          <button type="button" data-go="deck:faro" class="btn sm grow">Faro Lab</button>
+          <button type="button" id="hub-manage-stacks" class="btn sm gold-outline grow">Stacks (${getAllStacks().length})</button>
         </div>
       </div>
 
       <div class="card">
-        <h3 class="section-label">Quarter Progress (13 Cards Each)</h3>
-        <div class="col" style="gap:10px;">
-          ${quarters.map(q => `
-            <div class="bar-row">
-              <div class="row-between" style="font-size:12px;"><strong>${q.lbl}</strong><span class="muted mono">${q.lck}/13 (${q.pct}%)</span></div>
-              <div class="bar-track"><div class="bar-fill ${q.pct === 100 ? 'ok' : q.pct >= 50 ? 'lime' : q.pct > 0 ? 'warn' : 'dim'}" style="width:${q.pct}%"></div></div>
-            </div>
-          `).join('')}
-        </div>
-        <div class="row wrap divider-top">
-          <button type="button" data-go="deck:acaan" class="btn sm grow">ACAAN Calculator</button>
-          <button type="button" id="hub-manage-stacks" class="btn sm gold-outline grow">Manage Stacks</button>
+        <div class="row-between"><h3 class="section-label">1–52 Heatmap</h3><span class="muted" style="font-size:10px;">Tap any position to edit</span></div>
+        <div class="heatmap-52">${hmHtml}</div>
+        <div class="legend-row">
+          <span><span class="legend-dot" style="background:#22c55e;"></span>Locked (${locked})</span>
+          <span><span class="legend-dot" style="background:#ef4444;"></span>Needs (${needs})</span>
+          <span><span class="legend-dot" style="background:var(--dim);"></span>Unseen (${52 - locked - needs})</span>
         </div>
       </div>
     </div>
@@ -1178,6 +362,13 @@ function renderDeckOverview() {
     const [g, s] = b.dataset.go.split(':');
     navigate(g, s);
   }));
+  el.querySelectorAll('[data-drill]').forEach(b => b.addEventListener('click', () => jumpToDrill(b.dataset.drill)));
+  el.querySelectorAll('[data-focus]').forEach(b => b.addEventListener('click', () => {
+    const act = b.dataset.focus;
+    if (act.startsWith('drill:')) jumpToDrill(act.slice(6));
+    else if (act.startsWith('go:')) { const [, g, s] = act.split(':'); navigate(g, s); }
+  }));
+  el.querySelectorAll('[data-hm-pos]').forEach(b => b.addEventListener('click', () => openCardQuickModal(Number(b.dataset.hmPos))));
   const hmBtn = document.getElementById('hub-manage-stacks');
   if (hmBtn) hmBtn.addEventListener('click', () => openManageStacksModal());
 }
@@ -1188,69 +379,96 @@ function renderRepOverview() {
   const rCount = state.routines.length;
   const rReady = state.routines.filter(r => { const w = routineWeakestLevel(r); return w !== null && w >= 4; }).length;
   const totalSec = state.routines.reduce((sum, r) => sum + routineRuntimeSec(r), 0);
+  const activeFxCount = state.routines.reduce((sum, r) => sum + (r.effects || []).length, 0);
 
-  const slTotal = state.sleights.length;
+  const usedIds = getRoutineSleightIds();
+  const activeSleights = state.sleights.filter(s => usedIds.has(s.id));
+  const activeReady = activeSleights.filter(s => (Number(s.proficiency) || 0) >= 4).length;
+  const staleActive = activeSleights.filter(s => getDaysSince(s.lastPracticed) >= 7).length;
+
+  const bottlenecks = [...activeSleights]
+    .sort((a, b) => (Number(a.proficiency) || 0) - (Number(b.proficiency) || 0) || (a.lastPracticed || '').localeCompare(b.lastPracticed || ''))
+    .slice(0, 5);
+
+  const hasActive = activeSleights.length > 0;
+  const scope = (repBarScope === 'active' && hasActive) ? 'active' : 'all';
+  const barPool = scope === 'active' ? activeSleights : state.sleights;
+  const slTotal = barPool.length;
   const lvCounts = [0, 0, 0, 0, 0, 0];
-  state.sleights.forEach(s => { const v = Math.min(5, Math.max(0, Number(s.proficiency) || 0)); lvCounts[v]++; });
+  barPool.forEach(s => { const v = Math.min(5, Math.max(0, Number(s.proficiency) || 0)); lvCounts[v]++; });
   const rated = slTotal - lvCounts[0];
-  const mastered = lvCounts[4] + lvCounts[5];
-  const mastPct = slTotal ? Math.round((mastered / slTotal) * 100) : 0;
 
-  // Book & Author counts from catalog.json + state.effects
+  const legacyOnes = state.sleights.filter(s => Number(s.proficiency) === 1 && !s.lastPracticed && !s.coldHits && !s.coldMisses && !(s.myNote || '').trim());
+
   const bookMap = {};
   (SEED_CATALOG.books || []).forEach(b => {
-    bookMap[b.book] = { author: b.author || 'Darwin Ortiz', year: b.year || '', effects: 0, theory: 0 };
+    bookMap[b.book] = { author: b.author || (KNOWN_BOOK_META[b.book]?.author) || '', year: b.year || (KNOWN_BOOK_META[b.book]?.year) || '', effects: 0, theory: 0 };
   });
   state.effects.forEach(ef => {
     const bn = ef.book || 'Custom / Other';
-    if (!bookMap[bn]) bookMap[bn] = { author: 'Custom', year: '', effects: 0, theory: 0 };
+    if (!bookMap[bn]) bookMap[bn] = { author: KNOWN_BOOK_META[bn]?.author || 'Custom', year: KNOWN_BOOK_META[bn]?.year || '', effects: 0, theory: 0 };
     bookMap[bn].effects++;
   });
   state.theory.forEach(th => {
     const bn = th.book || 'Personal Notes';
-    if (!bookMap[bn]) bookMap[bn] = { author: 'Personal', year: '', effects: 0, theory: 0 };
+    if (!bookMap[bn]) bookMap[bn] = { author: KNOWN_BOOK_META[bn]?.author || 'Notes', year: KNOWN_BOOK_META[bn]?.year || '', effects: 0, theory: 0 };
     bookMap[bn].theory++;
   });
-  const bookRows = Object.entries(bookMap).sort((a, b) => b[1].effects - a[1].effects);
-  const maxEf = Math.max(1, ...bookRows.map(r => r[1].effects));
-
-  // Weakest sleights actually used in routines
-  const usedIds = new Set();
-  state.routines.forEach(r => (r.effects || []).forEach(ef => (ef.beats || []).forEach(b => {
-    const s = findSleightForBeat(b);
-    if (s) usedIds.add(s.id);
-  })));
-  const bottlenecks = state.sleights
-    .filter(s => usedIds.has(s.id))
-    .sort((a, b) => (Number(a.proficiency) || 0) - (Number(b.proficiency) || 0))
-    .slice(0, 5);
-
+  const bookRows = Object.entries(bookMap).sort((a, b) => (b[1].effects - a[1].effects) || (b[1].theory - a[1].theory));
   const colors = ['#32323c', '#ef4444', '#f97316', '#eab308', '#84cc16', '#22c55e'];
 
   el.innerHTML = `
     <div class="section-head">
       <div>
         <h2>Repertoire Hub</h2>
-        <p>Live mastery across your routines, catalog effects, sleights, and library books.</p>
-      </div>
-      <div class="row wrap">
-        <button type="button" data-go="repertoire:routines" class="btn primary">Working Routines</button>
-        <button type="button" data-go="repertoire:sleights" class="btn">Sleights</button>
-        <button type="button" data-go="repertoire:catalog" class="btn">Catalog</button>
+        <p>Working sets, active bottlenecks, and your card library.</p>
       </div>
     </div>
 
+    <div class="focus-card">
+      <div class="row-between wrap">
+        <span class="section-label">Routine Bottlenecks</span>
+        ${hasActive ? `<button type="button" data-sl-sort="needs" data-sl-scope-jump="all" class="text-btn">All Sleights ›</button>` : ''}
+      </div>
+      ${bottlenecks.length ? `<div class="col">${bottlenecks.map(s => {
+        const p = Number(s.proficiency) || 0;
+        const hits = Number(s.coldHits) || 0, misses = Number(s.coldMisses) || 0;
+        const coldTxt = (hits + misses) > 0 ? ` • ${hits}/${hits + misses} cold` : '';
+        return `<div class="hub-list-row">
+          <div class="grow">
+            <strong>${esc(s.name)}</strong>
+            <div class="dim" style="font-size:10px;">Last: ${esc(s.lastPracticed || 'Never')}${coldTxt}</div>
+          </div>
+          <div class="row shrink0" style="gap:4px;">
+            <button type="button" data-hub-drill="${esc(s.id)}" class="btn sm primary" title="Open Sleight Drill">Drill</button>
+            <button type="button" data-hub-hit="${esc(s.id)}" class="pill cold-ok" title="Log Cold Hit">✓</button>
+            <button type="button" data-hub-miss="${esc(s.id)}" class="pill cold-miss" title="Log Flash">✕</button>
+            <button type="button" data-hub-sl="${esc(s.id)}" class="pill ${p > 0 ? 'lv' + p : ''}">${p > 0 ? p + '/5' : 'Rate'}</button>
+          </div>
+        </div>`;
+      }).join('')}</div>` : `<div class="row-between wrap" style="gap:10px;">
+        <p class="muted" style="font-size:12px;margin:0;">Add sleights to your routine beats to track live bottlenecks here.</p>
+        <div class="row"><button type="button" data-go="repertoire:routines" class="btn sm primary">Routines</button><button type="button" data-go="repertoire:catalog" class="btn sm">Catalog</button></div>
+      </div>`}
+    </div>
+
     <div class="hub-grid-4">
-      <div class="kpi-card"><span class="kpi-lbl">Routines Ready</span><span class="kpi-val">${rReady}/${rCount}</span><span class="kpi-sub">${rCount - rReady} in progress</span></div>
-      <div class="kpi-card"><span class="kpi-lbl">Total Set Time</span><span class="kpi-val mono">${formatRuntime(totalSec)}</span><span class="kpi-sub">${state.workingEffects.length} in pool</span></div>
-      <div class="kpi-card"><span class="kpi-lbl">Sleight Mastery</span><span class="kpi-val green">${mastPct}%</span><span class="kpi-sub">${mastered}/${slTotal} at 4–5/5</span></div>
-      <div class="kpi-card"><span class="kpi-lbl">Library Size</span><span class="kpi-val">${state.effects.length}</span><span class="kpi-sub">${bookRows.length} books indexed</span></div>
+      <button type="button" data-go="repertoire:routines" class="kpi-card clickable"><span class="kpi-chev">›</span><span class="kpi-lbl">Routines Ready</span><span class="kpi-val">${rReady}/${rCount}</span><span class="kpi-sub">${activeFxCount} effects in sets</span></button>
+      <button type="button" data-sl-sort="needs" class="kpi-card clickable"><span class="kpi-chev">›</span><span class="kpi-lbl">${hasActive ? 'Active Sleights' : 'Sleight Mastery'}</span><span class="kpi-val green">${hasActive ? `${activeReady}/${activeSleights.length}` : `${Math.round(((lvCounts[4] + lvCounts[5]) / Math.max(1, slTotal)) * 100)}%`}</span><span class="kpi-sub">${hasActive ? '4–5/5 in your sets' : `${lvCounts[4] + lvCounts[5]}/${slTotal} at 4–5/5`}</span></button>
+      <button type="button" data-sl-sort="stale" class="kpi-card clickable"><span class="kpi-chev">›</span><span class="kpi-lbl">Stale (7d+)</span><span class="kpi-val ${staleActive ? 'red' : 'green'}">${hasActive ? staleActive : state.sleights.filter(s => getDaysSince(s.lastPracticed) >= 7).length}</span><span class="kpi-sub">${hasActive ? 'In active routines' : 'Catalog moves'}</span></button>
+      <button type="button" data-go="repertoire:routines" class="kpi-card clickable"><span class="kpi-chev">›</span><span class="kpi-lbl">Set Runtime</span><span class="kpi-val mono">${formatRuntime(totalSec)}</span><span class="kpi-sub">${state.workingEffects.length} in pool</span></button>
     </div>
 
     <div class="card">
       <div class="row-between wrap">
-        <h3 class="section-label">Sleight Proficiency Breakdown (${rated}/${slTotal} Rated)</h3>
-        <span class="muted mono" style="font-size:11px;">${lvCounts[5]} Invisible (5/5)</span>
+        <div class="row wrap" style="gap:8px;">
+          <h3 class="section-label">Proficiency (${rated}/${slTotal} Rated)</h3>
+          ${legacyOnes.length > 40 ? `<button type="button" id="hub-clean-ones" class="text-btn muted" title="Reset untouched 1/5 defaults to Unrated">Reset ${legacyOnes.length} untouched 1/5s</button>` : ''}
+        </div>
+        ${hasActive ? `<div class="scope-toggle">
+          <button type="button" data-rep-scope="active" class="scope-btn ${scope === 'active' ? 'active' : ''}">Active (${activeSleights.length})</button>
+          <button type="button" data-rep-scope="all" class="scope-btn ${scope === 'all' ? 'active' : ''}">All (${state.sleights.length})</button>
+        </div>` : `<span class="muted mono" style="font-size:11px;">${lvCounts[5]} Invisible</span>`}
       </div>
       <div class="seg-bar">
         ${[1,2,3,4,5,0].map(lv => {
@@ -1259,65 +477,84 @@ function renderRepOverview() {
         }).join('')}
       </div>
       <div class="legend-row">
-        <span><span class="legend-dot" style="background:${colors[1]};"></span>1/5 Learning (${lvCounts[1]})</span>
-        <span><span class="legend-dot" style="background:${colors[2]};"></span>2/5 Clunky (${lvCounts[2]})</span>
-        <span><span class="legend-dot" style="background:${colors[3]};"></span>3/5 Smooth (${lvCounts[3]})</span>
-        <span><span class="legend-dot" style="background:${colors[4]};"></span>4/5 Natural (${lvCounts[4]})</span>
-        <span><span class="legend-dot" style="background:${colors[5]};"></span>5/5 Invisible (${lvCounts[5]})</span>
+        <span><span class="legend-dot" style="background:${colors[1]};"></span>1/5 (${lvCounts[1]})</span>
+        <span><span class="legend-dot" style="background:${colors[2]};"></span>2/5 (${lvCounts[2]})</span>
+        <span><span class="legend-dot" style="background:${colors[3]};"></span>3/5 (${lvCounts[3]})</span>
+        <span><span class="legend-dot" style="background:${colors[4]};"></span>4/5 (${lvCounts[4]})</span>
+        <span><span class="legend-dot" style="background:${colors[5]};"></span>5/5 (${lvCounts[5]})</span>
         <span><span class="legend-dot" style="background:${colors[0]};"></span>Unrated (${lvCounts[0]})</span>
       </div>
     </div>
 
-    <div class="grid-2">
-      <div class="card">
-        <h3 class="section-label">Library by Book & Author</h3>
-        <div class="col" style="gap:10px;">
-          ${bookRows.map(([title, meta]) => `
-            <div class="bar-row">
-              <div class="row-between" style="font-size:12px;">
-                <div class="hub-book-meta">
-                  <strong class="truncate">${esc(title)}</strong>
-                  <span class="dim" style="font-size:10px;">${esc(meta.author)}${meta.year ? ' • ' + meta.year : ''}</span>
-                </div>
-                <span class="mono muted shrink0" style="font-size:10px;">${meta.effects} fx • ${meta.theory} th</span>
-              </div>
-              <div class="bar-track"><div class="bar-fill" style="width:${Math.round((meta.effects / maxEf) * 100)}%"></div></div>
-            </div>
-          `).join('')}
-        </div>
+    <div class="card">
+      <div class="row-between">
+        <h3 class="section-label">Browse by Book (${bookRows.length})</h3>
+        <span class="muted" style="font-size:10px;">Tap to filter Catalog / Theory</span>
       </div>
-
-      <div class="card">
-        <h3 class="section-label">Routine Bottleneck Sleights</h3>
-        ${bottlenecks.length ? `<div class="col">${bottlenecks.map(s => {
-          const p = Number(s.proficiency) || 0;
-          return `<div class="hub-list-row">
-            <div class="grow"><strong>${esc(s.name)}</strong><div class="dim" style="font-size:10px;">Last: ${esc(s.lastPracticed || 'Never')}</div></div>
-            <button type="button" data-hub-sl="${esc(s.id)}" class="pill ${p > 0 ? 'lv' + p : ''}">${p > 0 ? p + '/5 ' + PROF_LABELS[p] : 'Unrated'}</button>
-          </div>`;
-        }).join('')}</div>` : '<p class="dim" style="font-size:12px;margin:0;">Add sleights to your routine beats to see bottlenecks here.</p>'}
+      <div class="book-chips">
+        ${bookRows.map(([title, meta]) => {
+          const isTheoryOnly = meta.effects === 0 && meta.theory > 0;
+          const cntText = isTheoryOnly ? `${meta.theory} th` : `${meta.effects} fx`;
+          const attr = isTheoryOnly ? `data-theory-book="${esc(title)}"` : `data-cat-book="${esc(title)}"`;
+          return `<button type="button" ${attr} class="book-chip" title="${esc(title)}${meta.author ? ' — ' + esc(meta.author) : ''}">
+            <span class="bc-title">${esc(title)}</span>
+            <span class="bc-cnt">${cntText}</span>
+          </button>`;
+        }).join('')}
       </div>
     </div>
   `;
+
   el.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
     const [g, s] = b.dataset.go.split(':');
     navigate(g, s);
   }));
+  el.querySelectorAll('[data-sl-sort]').forEach(b => b.addEventListener('click', () => {
+    const sc = b.dataset.slScopeJump || (hasActive ? 'active' : 'all');
+    jumpToSleightsFiltered(b.dataset.slSort, '', sc);
+  }));
+  el.querySelectorAll('[data-hub-drill]').forEach(b => b.addEventListener('click', () => {
+    openSleightDrill(b.dataset.hubDrill, bottlenecks.map(x => x.id));
+  }));
+  el.querySelectorAll('[data-cat-book]').forEach(b => b.addEventListener('click', () => jumpToCatalogBook(b.dataset.catBook)));
+  el.querySelectorAll('[data-theory-book]').forEach(b => b.addEventListener('click', () => jumpToTheoryBook(b.dataset.theoryBook)));
+  el.querySelectorAll('[data-rep-scope]').forEach(b => b.addEventListener('click', () => { repBarScope = b.dataset.repScope; renderRepOverview(); }));
   el.querySelectorAll('[data-hub-sl]').forEach(b => b.addEventListener('click', () => {
     const sl = state.sleights.find(x => x.id === b.dataset.hubSl);
     if (sl) openEditSleightModal(sl);
   }));
+  el.querySelectorAll('[data-hub-hit]').forEach(b => b.addEventListener('click', () => { logColdAttempt(b.dataset.hubHit, true); renderRepOverview(); }));
+  el.querySelectorAll('[data-hub-miss]').forEach(b => b.addEventListener('click', () => { logColdAttempt(b.dataset.hubMiss, false); renderRepOverview(); }));
+  const clBtn = document.getElementById('hub-clean-ones');
+  if (clBtn) {
+    clBtn.addEventListener('click', () => {
+      if (!confirm(`Reset ${legacyOnes.length} untouched 1/5 sleights (with no practice date, hits, or notes) to Unrated? Your real ratings and practiced sleights will stay intact.`)) return;
+      legacyOnes.forEach(s => { s.proficiency = 0; });
+      saveState(); renderSleights(); renderRepOverview(); showToast(`Reset ${legacyOnes.length} untouched sleights to Unrated.`);
+    });
+  }
 }
 
 function renderCraftOverview() {
   const el = document.getElementById('tab-craft-home');
   if (!el) return;
-  // 27 Laws removed in generic public-domain edition
 
-  const workingTitles = [];
-  state.routines.forEach(r => (r.effects || []).forEach(ef => workingTitles.push(ef.title)));
+  const workingEffectsAll = [];
+  state.routines.forEach(r => (r.effects || []).forEach(ef => workingEffectsAll.push(ef)));
+  const uniqueWorkingTitles = [...new Set(workingEffectsAll.map(ef => ef.title))];
   const scriptedSet = new Set(state.presentations.map(p => (p.effectTitle || '').toLowerCase()));
-  const unscripted = [...new Set(workingTitles)].filter(t => !scriptedSet.has(t.toLowerCase()));
+  const unscripted = uniqueWorkingTitles.filter(t => !scriptedSet.has(t.toLowerCase()));
+  const scriptedActiveCount = uniqueWorkingTitles.length - unscripted.length;
+
+  let beatsTotal = 0, beatsPatter = 0, auditedCount = 0;
+  workingEffectsAll.forEach(ef => {
+    const a = ef.audit || {};
+    if (a.threeSentence || a.mustBelieve || a.criticalInterval || a.angles || a.out) auditedCount++;
+    (ef.beats || []).forEach(b => {
+      beatsTotal++;
+      if ((b.patter || '').trim()) beatsPatter++;
+    });
+  });
 
   const thByBook = {};
   state.theory.forEach(t => {
@@ -1325,74 +562,111 @@ function renderCraftOverview() {
     thByBook[bk] = (thByBook[bk] || 0) + 1;
   });
   const thRows = Object.entries(thByBook).sort((a, b) => b[1] - a[1]);
-  const maxTh = Math.max(1, ...thRows.map(r => r[1]));
+
+
+  const thPool = state.theory.length ? state.theory : [{ title: 'Uniformity of Action', book: 'The Expert at the Card Table', page: 'p. 22', summary: 'Keep grip, speed, and rhythm identical whether an action is true or blind.' }];
+  const dayIdx = (Math.floor(Date.now() / 86400000) + craftDailyOffset) % thPool.length;
+  const thPick = thPool[(dayIdx + thPool.length) % thPool.length];
+  const dailyCardHtml = `
+    <div class="focus-card">
+      <div class="row-between">
+        <span class="section-label">Principle of the Day</span>
+        <div class="row" style="gap:6px;">
+          <button type="button" id="craft-cycle-daily" class="btn sm" title="Show another principle">↻ Another</button>
+          <button type="button" data-theory-book="${esc(thPick.book || 'ALL')}" class="btn sm">Theory ›</button>
+        </div>
+      </div>
+      <div>
+        <h3 style="margin:0;font-size:16px;color:var(--text);">${esc(thPick.title)}</h3>
+        <div class="dim" style="font-size:11px;margin-top:2px;">${esc(thPick.book || '')}${thPick.page ? ' • ' + esc(thPick.page) : ''}</div>
+      </div>
+      <p style="margin:0;font-size:12px;color:var(--muted);">${esc(thPick.summary || '')}</p>
+    </div>
+  `;
+  const fourthKpiHtml = `
+    <button type="button" data-go="craft:theory" class="kpi-card clickable">
+      <span class="kpi-chev">›</span>
+      <span class="kpi-lbl">Theory Notes</span>
+      <span class="kpi-val">${state.theory.length}</span>
+      <span class="kpi-sub">${thRows.length} books indexed</span>
+    </button>
+  `;
+  const craftSubtitle = "Scripts, patter coverage, and public-domain theory principles.";
+
 
   el.innerHTML = `
     <div class="section-head">
       <div>
-        <h2>Craft & Theory Hub</h2>
-        <p>Presentation scripts, theory library across your card magic library, and daily focus.</p>
-      </div>
-      <div class="row wrap">
-        <button type="button" data-go="craft:presentation" class="btn primary">Presentation Studio</button>
-        <button type="button" data-go="craft:theory" class="btn">Theory</button>
-        
+        <h2>Craft &amp; Theory Hub</h2>
+        <p>${craftSubtitle}</p>
       </div>
     </div>
 
+    ${dailyCardHtml}
 
+    <div class="card">
+      <div class="row-between">
+        <h3 class="section-label">Working Effects Needing Scripts</h3>
+        <span class="muted mono" style="font-size:11px;">${unscripted.length} left</span>
+      </div>
+      ${unscripted.length ? `<div class="col">${unscripted.map(t => `
+        <div class="hub-list-row">
+          <strong>${esc(t)}</strong>
+          <button type="button" data-write-script="${esc(t)}" class="btn sm primary">Write Script</button>
+        </div>
+      `).join('')}</div>` : `<div class="row-between wrap"><span class="green" style="font-size:12px;">${uniqueWorkingTitles.length ? 'Every active routine effect has a script.' : 'No unscripted routine effects yet.'}</span><button type="button" data-go="craft:presentation" class="btn sm">Open Scripts ›</button></div>`}
+    </div>
 
     <div class="hub-grid-4">
-      <div class="kpi-card"><span class="kpi-lbl">Scripts Written</span><span class="kpi-val">${state.presentations.length}</span><span class="kpi-sub">Presentation Studio</span></div>
-      <div class="kpi-card"><span class="kpi-lbl">Unscripted FX</span><span class="kpi-val ${unscripted.length ? 'red' : 'green'}">${unscripted.length}</span><span class="kpi-sub">In active routines</span></div>
-      <div class="kpi-card"><span class="kpi-lbl">Theory Notes</span><span class="kpi-val">${state.theory.length}</span><span class="kpi-sub">${thRows.length} books/sources</span></div>
-      <div class="kpi-card"><span class="kpi-lbl">Source</span><span class="kpi-val" style="font-size:16px;">1902</span><span class="kpi-sub">Public Domain</span></div>
+      <button type="button" data-go="craft:presentation" class="kpi-card clickable"><span class="kpi-chev">›</span><span class="kpi-lbl">Script Coverage</span><span class="kpi-val">${uniqueWorkingTitles.length ? `${scriptedActiveCount}/${uniqueWorkingTitles.length}` : state.presentations.length}</span><span class="kpi-sub">${state.presentations.length} total script${state.presentations.length === 1 ? '' : 's'}</span></button>
+      <button type="button" data-go="repertoire:routines" class="kpi-card clickable"><span class="kpi-chev">›</span><span class="kpi-lbl">Beats w/ Patter</span><span class="kpi-val">${beatsPatter}/${beatsTotal}</span><span class="kpi-sub">In active routines</span></button>
+      <button type="button" data-go="repertoire:routines" class="kpi-card clickable"><span class="kpi-chev">›</span><span class="kpi-lbl">Effects Audited</span><span class="kpi-val">${auditedCount}/${workingEffectsAll.length}</span><span class="kpi-sub">Design clarity</span></button>
+      ${fourthKpiHtml}
     </div>
 
-    <div class="grid-2">
-      <div class="card">
-        <h3 class="section-label">Theory Entries by Book</h3>
-        <div class="col" style="gap:10px;">
-          ${thRows.map(([bk, cnt]) => `
-            <div class="bar-row">
-              <div class="row-between" style="font-size:12px;"><strong class="truncate">${esc(bk)}</strong><span class="mono muted">${cnt}</span></div>
-              <div class="bar-track"><div class="bar-fill" style="width:${Math.round((cnt / maxTh) * 100)}%"></div></div>
-            </div>
-          `).join('')}
-        </div>
+    <div class="card">
+      <div class="row-between">
+        <h3 class="section-label">Theory by Book</h3>
+        <span class="muted" style="font-size:10px;">Tap a book to filter Theory</span>
       </div>
-
-      <div class="card">
-        <h3 class="section-label">Working Effects Needing Scripts</h3>
-        ${unscripted.length ? `<div class="col">${unscripted.map(t => `
-          <div class="hub-list-row">
-            <strong>${esc(t)}</strong>
-            <button type="button" data-write-script="${esc(t)}" class="btn sm primary">Write Script</button>
-          </div>
-        `).join('')}</div>` : '<p class="green" style="font-size:12px;margin:0;">Every active routine effect has a script.</p>'}
+      <div class="book-chips">
+        ${thRows.map(([bk, cnt]) => `<button type="button" data-theory-book="${esc(bk)}" class="book-chip"><span class="bc-title">${esc(bk)}</span><span class="bc-cnt">${cnt}</span></button>`).join('')}
       </div>
     </div>
   `;
+
   el.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
     const [g, s] = b.dataset.go.split(':');
     navigate(g, s);
   }));
+  el.querySelectorAll('[data-theory-book]').forEach(b => b.addEventListener('click', () => jumpToTheoryBook(b.dataset.theoryBook)));
   el.querySelectorAll('[data-write-script]').forEach(b => b.addEventListener('click', () => {
     openPresentationModal({ id:'', effectTitle: b.dataset.writeScript, premise:'', hook:'', fullPatter:'', closing:'', theoryRef:'' });
   }));
+  const cyc = document.getElementById('craft-cycle-daily');
+  if (cyc) cyc.addEventListener('click', () => { craftDailyOffset++; renderCraftOverview(); });
 }
 
 function updateProgressUI() {
   const locked = Object.values(state.lockedCards).filter(v => v === 'locked').length;
   const pct = Math.round((locked / 52) * 100);
-  document.getElementById('sidebar-locked-count').textContent = `${locked}/52`;
-  document.getElementById('sidebar-locked-bar').style.width = `${pct}%`;
-  document.getElementById('mobile-locked-pill').textContent = `${locked}/52`;
-  document.getElementById('drill-locked').textContent = `${locked}/52`;
-  document.getElementById('sidebar-catalog-count').textContent = `${state.effects.length} Effects • ${SEED_CATALOG.bookCount} Books`;
+  const lc = document.getElementById('sidebar-locked-count');
+  const lb = document.getElementById('sidebar-locked-bar');
+  const mp = document.getElementById('mobile-locked-pill');
+  const dl = document.getElementById('drill-locked');
+  const cc = document.getElementById('sidebar-catalog-count');
+  if (lc) lc.textContent = `${locked}/52`;
+  if (lb) lb.style.width = `${pct}%`;
+  if (mp) mp.textContent = `${locked}/52`;
+  if (dl) dl.textContent = `${locked}/52`;
+  if (cc) cc.textContent = `${state.effects.length} Effects • ${SEED_CATALOG.bookCount || (SEED_CATALOG.books || []).length || 2} Books`;
   const todayCnt = (state.practiceLog || []).filter(p => p.date === todayISO() && !p.done).length;
-  document.getElementById('sidebar-today-pill').textContent = String(todayCnt);
-  updateDrawerStats();
+  ['sidebar-today-pill', 'bottom-today-pill'].forEach(id => {
+    const b = document.getElementById(id);
+    if (!b) return;
+    b.textContent = String(todayCnt);
+    b.classList.toggle('hidden', todayCnt === 0);
+  });
 }
 
 // Backup / Restore
@@ -1412,7 +686,7 @@ function buildSiStebbins() {
 }
 
 const BUILTIN_STACKS = [
-  { id: 'aronson', name: "Simon Aronson Stack", hasMirrorPairs: false, builtin: true, cards: [...DARWIN_STACK] },
+  { id: 'aronson', name: "Simon Aronson Stack", hasMirrorPairs: false, builtin: true, cards: [...ACTIVE_STACK] },
   { id: 'ndo', name: 'US New Deck Order', hasMirrorPairs: false, builtin: true, cards: [...US_NDO] },
   { id: 'stebbins', name: 'Si Stebbins (+3 CHaSeD)', hasMirrorPairs: false, builtin: true, cards: buildSiStebbins() }
 ];
@@ -1424,14 +698,14 @@ function getAllStacks() {
 
 function getActiveStackObj() {
   const all = getAllStacks();
-  const id = (state && state.activeStackId) || 'ortiz';
+  const id = (state && state.activeStackId) || 'aronson';
   return all.find(s => s.id === id) || BUILTIN_STACKS[0];
 }
 
 function applyActiveStack() {
   const st = getActiveStackObj();
   if (!st || !Array.isArray(st.cards) || st.cards.length !== 52) return;
-  DARWIN_STACK = [...st.cards];
+  ACTIVE_STACK = [...st.cards];
   const heading = document.getElementById('active-stack-heading');
   if (heading) heading.textContent = st.name;
   const sel = document.getElementById('active-stack-select');
@@ -1441,10 +715,16 @@ function applyActiveStack() {
   const mirBtn = document.querySelector('[data-quiz-type="mirror"]');
   if (mirBtn) mirBtn.classList.toggle('hidden', !st.hasMirrorPairs);
   if (!st.hasMirrorPairs) selectedMirrorPos = null;
+  const helpEl = document.getElementById('stack-chart-help');
+  if (helpEl) {
+    helpEl.innerHTML = st.hasMirrorPairs
+      ? 'Tap card body for mirror pair (<span class="mono">p ↔ 53−p</span>). Tap <strong>✓</strong> to lock in or <strong>✎</strong> for peg notes.'
+      : 'Tap <strong>✓</strong> to lock in or <strong>✎</strong> for peg notes.';
+  }
 }
 
 function openManageStacksModal(prefillCards = null) {
-  const csvDefault = prefillCards ? prefillCards.join(',') : DARWIN_STACK.join(',');
+  const csvDefault = prefillCards ? prefillCards.join(',') : ACTIVE_STACK.join(',');
   const customList = (state.customStacks || []);
   openModal('Manage Stacks', `
     <div class="col">
@@ -1513,7 +793,7 @@ function exportCleanCatalog() {
     catalogName: SEED_CATALOG.catalogName || 'Folio 52 Catalog',
     schemaVersion: 'v4-exported',
     storageNamespace: STORAGE_KEY,
-    bookCount: SEED_CATALOG.bookCount || 7,
+    bookCount: SEED_CATALOG.bookCount || 2,
     books: SEED_CATALOG.books || [],
     effects: state.effects || [],
     sleights: state.sleights || [],
@@ -1551,9 +831,12 @@ function triggerRestore() {
         if (!confirm('Restore will overwrite current routines, scripts, theory, and practice log. Continue?')) return;
         if (inc.lockedCards) state.lockedCards = { ...state.lockedCards, ...inc.lockedCards };
         if (inc.stackNotes) state.stackNotes = { ...state.stackNotes, ...inc.stackNotes };
-        ['routines','workingEffects','effects','sleights','theory','presentations','practiceLog'].forEach(k => {
+        ['routines','workingEffects','effects','sleights','theory','presentations','practiceLog','customStacks'].forEach(k => {
           if (Array.isArray(inc[k])) state[k] = inc[k];
         });
+        if (inc.effectRuntimes && typeof inc.effectRuntimes === 'object') state.effectRuntimes = { ...state.effectRuntimes, ...inc.effectRuntimes };
+        if (inc.activeStackId) state.activeStackId = inc.activeStackId;
+        applyActiveStack();
         saveState();
         renderStackChart(); renderCatalog(); renderRoutines(); renderSleights(); renderPresentation(); renderTheory(); renderCalendar();
         showToast('Backup restored.');
@@ -1566,17 +849,17 @@ function triggerRestore() {
   };
   fi.click();
 }
-['export-backup-btn','mob-backup-btn','mob-drawer-backup'].forEach(id => document.getElementById(id).addEventListener('click', exportBackup));
-['import-backup-btn','mob-drawer-restore'].forEach(id => document.getElementById(id).addEventListener('click', triggerRestore));
+document.getElementById('export-backup-btn')?.addEventListener('click', exportBackup);
+document.getElementById('import-backup-btn')?.addEventListener('click', triggerRestore);
+document.getElementById('cal-export-ics-btn')?.addEventListener('click', exportCalendarICS);
 
-// Drawer & Modal
-const drawer = document.getElementById('mobile-drawer');
-const drawerBg = document.getElementById('mobile-drawer-backdrop');
-function openDrawer() { drawer.classList.add('open'); drawerBg.classList.remove('hidden'); }
-function closeDrawer() { drawer.classList.remove('open'); drawerBg.classList.add('hidden'); }
-document.getElementById('mobile-menu-open').addEventListener('click', openDrawer);
-document.getElementById('mobile-menu-close').addEventListener('click', closeDrawer);
-drawerBg.addEventListener('click', closeDrawer);
+// Settings Modal & Generic Modal
+const settingsOverlay = document.getElementById('settings-overlay');
+function openSettings() { settingsOverlay?.classList.remove('hidden'); }
+function closeSettings() { settingsOverlay?.classList.add('hidden'); }
+document.getElementById('open-settings-btn')?.addEventListener('click', openSettings);
+document.getElementById('settings-close')?.addEventListener('click', closeSettings);
+settingsOverlay?.addEventListener('click', e => { if (e.target === settingsOverlay) closeSettings(); });
 
 const modalOverlay = document.getElementById('modal-overlay');
 function openModal(title, html) {
@@ -1591,34 +874,42 @@ function closeModal() {
 document.getElementById('modal-close').addEventListener('click', closeModal);
 modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) closeModal(); });
 
-// Navigation
+// Option 1 Navigation with Per-Pillar Tab Memory
+const CAL_ICO = '<svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
 let activeGroup = 'deck';
-let activeSub = 'chart';
+let activeSub = 'overview';
+const lastSubByGroup = { deck: 'overview', repertoire: 'overview', craft: 'overview', calendar: 'calendar' };
 const GROUPS = {
-  deck: { label: 'Deck', subs: [{ id: 'overview', label: 'Overview' }, { id: 'chart', label: 'Stack Chart' }, { id: 'drill', label: 'Drill' }, { id: 'acaan', label: 'ACAAN' }, { id: 'faro', label: 'Faro Lab' }] },
+  deck: { label: 'Deck', subs: [{ id: 'overview', label: 'Overview' }, { id: 'chart', label: 'Chart' }, { id: 'drill', label: 'Drill' }, { id: 'lab', label: 'Aronson' }, { id: 'acaan', label: 'ACAAN' }, { id: 'faro', label: 'Faro' }] },
   repertoire: { label: 'Repertoire', subs: [{ id: 'overview', label: 'Overview' }, { id: 'routines', label: 'Routines' }, { id: 'catalog', label: 'Catalog' }, { id: 'sleights', label: 'Sleights' }] },
-  craft: { label: 'Craft', subs: [{ id: 'overview', label: 'Overview' }, { id: 'presentation', label: 'Presentation' }, { id: 'theory', label: 'Theory' }] },
-  calendar: { label: 'Practice Calendar', subs: [] }
+  craft: { label: 'Craft', subs: [{ id: 'overview', label: 'Overview' }, { id: 'presentation', label: 'Scripts' }, { id: 'theory', label: 'Theory' }] },
+  calendar: { label: 'Calendar', subs: [] }
 };
 
 function navigate(group, sub = null) {
-  activeGroup = group;
+  const prevGroup = activeGroup;
   const g = GROUPS[group];
-  activeSub = sub || (g.subs[0] ? g.subs[0].id : group);
+  if (!g) return;
+  let targetSub = sub;
+  if (!targetSub) {
+    if (prevGroup === group && g.subs.length && activeSub !== g.subs[0].id) {
+      targetSub = g.subs[0].id;
+    } else {
+      targetSub = lastSubByGroup[group] || (g.subs[0] ? g.subs[0].id : group);
+    }
+  }
+  activeGroup = group;
+  activeSub = targetSub;
+  lastSubByGroup[group] = targetSub;
   document.body.setAttribute('data-pillar', group);
-  closeDrawer();
-  const qj = document.getElementById('quick-jump-menu');
-  if (qj) qj.classList.add('hidden');
-  document.querySelectorAll('[data-jump]').forEach(el => {
-    el.classList.toggle('active', el.dataset.jump === `${group}:${activeSub}`);
-  });
+  closeSettings();
 
-  document.querySelectorAll('.group-btn').forEach(b => b.classList.toggle('active', b.dataset.group === group));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.group === group));
 
   const bar = document.getElementById('subtab-bar');
   if (g.subs.length) {
     bar.classList.remove('hidden');
-    bar.innerHTML = g.subs.map(s => `<button data-sub="${s.id}" class="subtab-btn ${activeSub === s.id ? 'active' : ''}">${s.label}</button>`).join('');
+    bar.innerHTML = g.subs.map(s => `<button type="button" data-sub="${s.id}" class="subtab-btn ${activeSub === s.id ? 'active' : ''}">${s.label}</button>`).join('');
     bar.querySelectorAll('[data-sub]').forEach(btn => btn.addEventListener('click', () => navigate(group, btn.dataset.sub)));
   } else {
     bar.classList.add('hidden');
@@ -1626,7 +917,8 @@ function navigate(group, sub = null) {
   }
 
   const subObj = g.subs.find(s => s.id === activeSub);
-  document.getElementById('mobile-header-subtitle').textContent = subObj ? `${g.label} • ${subObj.label}` : g.label;
+  const subTitleEl = document.getElementById('mobile-header-subtitle');
+  if (subTitleEl) subTitleEl.textContent = subObj ? `${g.label} • ${subObj.label}` : g.label;
 
   document.querySelectorAll('.view-panel').forEach(p => p.classList.add('hidden'));
   if (group === 'deck') {
@@ -1637,7 +929,8 @@ function navigate(group, sub = null) {
       document.getElementById('tab-faro').classList.remove('hidden');
     } else {
       document.getElementById('tab-stack').classList.remove('hidden');
-      ['chart','drill','acaan'].forEach(m => document.getElementById('stack-mode-' + m).classList.toggle('hidden', m !== activeSub));
+      ['chart','drill','lab','acaan'].forEach(m => { const el = document.getElementById('stack-mode-' + m); if (el) el.classList.toggle('hidden', m !== activeSub); });
+      if (activeSub === 'lab') initAronsonLab();
     }
   } else if (group === 'repertoire') {
     if (activeSub === 'overview') {
@@ -1667,43 +960,8 @@ function navigate(group, sub = null) {
   }
 }
 
-function buildQuickJumpMenu() {
-  const menu = document.getElementById('quick-jump-menu');
-  if (!menu) return;
-  const html = Object.entries(GROUPS).map(([gk, gv]) => {
-    const items = gv.subs.length
-      ? gv.subs.map(s => `<button type="button" data-qj="${gk}:${s.id}" class="qj-item ${activeGroup === gk && activeSub === s.id ? 'active' : ''}">${s.label}</button>`).join('')
-      : `<button type="button" data-qj="${gk}:${gk}" class="qj-item ${activeGroup === gk ? 'active' : ''}">${gv.label}</button>`;
-    return `<div><div class="qj-group-title" style="color:var(--pillar-${gk});">${gv.label}</div>${items}</div>`;
-  }).join('');
-  menu.innerHTML = html;
-  menu.querySelectorAll('[data-qj]').forEach(b => b.addEventListener('click', () => {
-    const [g, s] = b.dataset.qj.split(':');
-    navigate(g, s);
-  }));
-}
-const hdrJumpBtn = document.getElementById('mobile-header-jump');
-if (hdrJumpBtn) {
-  hdrJumpBtn.addEventListener('click', e => {
-    e.stopPropagation();
-    const menu = document.getElementById('quick-jump-menu');
-    buildQuickJumpMenu();
-    menu.classList.toggle('hidden');
-  });
-}
-document.addEventListener('click', e => {
-  const menu = document.getElementById('quick-jump-menu');
-  if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && (!hdrJumpBtn || !hdrJumpBtn.contains(e.target))) {
-    menu.classList.add('hidden');
-  }
-});
-document.querySelectorAll('[data-jump]').forEach(btn => btn.addEventListener('click', () => {
-  const [g, s] = btn.dataset.jump.split(':');
-  navigate(g, s);
-}));
-
-document.querySelectorAll('.group-btn').forEach(b => b.addEventListener('click', () => navigate(b.dataset.group)));
-document.getElementById('mob-calendar-btn').addEventListener('click', () => navigate('calendar'));
+document.querySelectorAll('.nav-item').forEach(b => b.addEventListener('click', () => navigate(b.dataset.group)));
+document.getElementById('mobile-locked-pill')?.addEventListener('click', () => navigate('deck', 'drill'));
 
 // Stack Trainer
 let stackSuitFilter = 'ALL';
@@ -1729,7 +987,7 @@ function renderStackChart() {
     const mp = 53 - selectedMirrorPos;
     mb.classList.remove('hidden');
     cm.classList.remove('hidden');
-    mb.innerHTML = `<div class="row wrap"><strong>Mirror Pair:</strong> #${selectedMirrorPos} ${renderBikeChip(DARWIN_STACK[selectedMirrorPos - 1])} ↔ #${mp} ${renderBikeChip(DARWIN_STACK[mp - 1])}</div>`;
+    mb.innerHTML = `<div class="row wrap"><strong>Mirror Pair:</strong> #${selectedMirrorPos} ${renderBikeChip(ACTIVE_STACK[selectedMirrorPos - 1])} ↔ #${mp} ${renderBikeChip(ACTIVE_STACK[mp - 1])}</div>`;
   } else {
     mb.classList.add('hidden');
     cm.classList.add('hidden');
@@ -1744,7 +1002,7 @@ function renderStackChart() {
   secs.forEach(sec => {
     const items = [];
     for (let i = sec.s; i < sec.e; i++) {
-      const code = DARWIN_STACK[i];
+      const code = ACTIVE_STACK[i];
       const pos = i + 1;
       const c = parseCard(code);
       const note = state.stackNotes[code] || '';
@@ -1799,14 +1057,41 @@ document.getElementById('toggle-pegs-btn').addEventListener('click', e => {
   e.target.textContent = showPegs ? 'Hide Pegs' : 'Show Pegs';
   renderStackChart();
 });
+document.getElementById('peg-key-btn')?.addEventListener('click', () => {
+  const digits = [
+    ['0', 'S, Z', 'Zero'],
+    ['1', 'T, D', '1 downstroke (t)'],
+    ['2', 'N', '2 downstrokes (n)'],
+    ['3', 'M', '3 downstrokes (m)'],
+    ['4', 'R', 'fouR'],
+    ['5', 'L', 'L = 50 in Roman'],
+    ['6', 'J, Ch, Sh', 'J mirrors 6'],
+    ['7', 'K, hard G/C', 'Two 7s form K'],
+    ['8', 'F, V', 'Cursive f has 2 loops'],
+    ['9', 'P, B', 'P mirrors 9']
+  ];
+  openModal('Phonetic Peg Key (Major System)', `
+    <div class="col" style="gap:12px;">
+      <div class="grid-2-fixed" style="gap:6px;">
+        ${digits.map(([d, s, h]) => `<div class="subcard" style="padding:7px 10px;gap:2px;"><div class="row-between"><strong class="mono gold">${d}</strong><strong style="font-size:12px;">${s}</strong></div><div class="dim" style="font-size:10px;">${h}</div></div>`).join('')}
+      </div>
+      <div class="subcard" style="font-size:12px;gap:4px;">
+        <div class="section-label">Card Word Rule (Lorayne / Aronson)</div>
+        <div><strong>Spot Cards:</strong> Suit letter (C, H, S, D) + value sound (A=1, 10=0).</div>
+        <div><strong>Jacks:</strong> Club, Heart, Spade, Diamond.</div>
+        <div><strong>Queens:</strong> Cream, Queen, Steam, Dream.</div>
+        <div><strong>Kings:</strong> King, Hinge, Sing, Drink.</div>
+      </div>
+      <p class="muted" style="margin:0;font-size:11px;">Tap <strong>✎</strong> on any card tile to save your own peg word or association.</p>
+    </div>
+  `);
+});
 document.getElementById('clear-mirror-btn').addEventListener('click', () => { selectedMirrorPos = null; renderStackChart(); });
 function syncSuitButtons() {
   document.querySelectorAll('.suit-filter-btn').forEach(btn => {
-    const isAll = btn.dataset.suitFilter === 'ALL';
     const active = btn.dataset.suitFilter === stackSuitFilter;
-    btn.classList.toggle('all', isAll && active);
-    btn.style.outline = active ? '2px solid var(--accent)' : 'none';
-    btn.style.outlineOffset = active ? '1px' : '0';
+    btn.classList.remove('all');
+    btn.classList.toggle('active-suit', active);
   });
 }
 document.querySelectorAll('.suit-filter-btn').forEach(b => b.addEventListener('click', () => {
@@ -1817,7 +1102,7 @@ document.querySelectorAll('.suit-filter-btn').forEach(b => b.addEventListener('c
 
 // Flashcard Drill
 let quizType = 'card-to-pos';
-let currentDrill = { mode: 'card-to-pos', pos: 1, code: DARWIN_STACK[0] };
+let currentDrill = { mode: 'card-to-pos', pos: 1, code: ACTIVE_STACK[0] };
 let drillStreak = 0, drillCorrect = 0, drillTotal = 0;
 
 function getDrillRange() {
@@ -1828,9 +1113,13 @@ function loadNextDrill() {
   let pool = [];
   if (rv === 'needs') {
     for (let i = 0; i < 52; i++) {
-      if (state.lockedCards[DARWIN_STACK[i]] !== 'locked') pool.push(i);
+      if (state.lockedCards[ACTIVE_STACK[i]] !== 'locked') pool.push(i);
     }
     if (!pool.length) pool = Array.from({ length: 52 }, (_, i) => i);
+  } else if (rv === 'aces') {
+    for (let i = 0; i < 52; i++) { if (ACTIVE_STACK[i].startsWith('A')) pool.push(i); }
+  } else if (rv === 'courts') {
+    for (let i = 0; i < 52; i++) { if (['J','Q','K'].includes(ACTIVE_STACK[i].slice(0, -1))) pool.push(i); }
   } else {
     const [a, b] = getDrillRange();
     for (let i = a; i <= b; i++) pool.push(i);
@@ -1840,7 +1129,8 @@ function loadNextDrill() {
     ? (Math.random() < 0.5 ? 'card-to-pos' : 'pos-to-card')
     : quizType;
   const dir = Math.random() < 0.5 ? 1 : -1;
-  currentDrill = { mode, pos: idx + 1, code: DARWIN_STACK[idx], dir };
+  currentDrill = { mode, pos: idx + 1, code: ACTIVE_STACK[idx], dir, startMs: performance.now() };
+  const _sb = document.getElementById('drill-speed-badge'); if (_sb) _sb.classList.add('hidden');
   const frame = document.getElementById('drill-card-frame');
   const inp = document.getElementById('drill-input');
   document.getElementById('drill-hint-text').textContent = '';
@@ -1885,10 +1175,10 @@ function checkDrill() {
   } else if (currentDrill.mode === 'mirror') {
     const mp = 53 - currentDrill.pos;
     ok = parseInt(raw, 10) === mp;
-    ansHtml = `#${currentDrill.pos} ↔ #${mp} (${renderBikeChip(DARWIN_STACK[mp - 1])})`;
+    ansHtml = `#${currentDrill.pos} ↔ #${mp} (${renderBikeChip(ACTIVE_STACK[mp - 1])})`;
   } else {
     const targetIdx = (currentDrill.pos - 1 + currentDrill.dir + 52) % 52;
-    const targetCode = DARWIN_STACK[targetIdx];
+    const targetCode = ACTIVE_STACK[targetIdx];
     ok = normCard(raw) === targetCode;
     ansHtml = `${currentDrill.dir === 1 ? 'After' : 'Before'} ${renderBikeChip(currentDrill.code)} → ${renderBikeChip(targetCode)}`;
   }
@@ -1898,6 +1188,14 @@ function checkDrill() {
   document.getElementById('drill-accuracy').textContent = Math.round((drillCorrect / drillTotal) * 100) + '%';
   const fb = document.getElementById('drill-feedback');
   fb.className = `feedback-box ${ok ? 'ok' : 'bad'}`;
+  const _elapsed = currentDrill.startMs ? ((performance.now() - currentDrill.startMs) / 1000) : 0;
+  const _sb = document.getElementById('drill-speed-badge');
+  if (_sb && _elapsed > 0) {
+    const _cls = _elapsed <= 2.0 ? 'instant' : _elapsed <= 4.0 ? 'warn' : 'slow';
+    const _lbl = _elapsed <= 2.0 ? 'Instant!' : _elapsed <= 4.0 ? 'Good' : 'Hesitated';
+    _sb.className = 'speed-badge ' + _cls;
+    _sb.textContent = `${_elapsed.toFixed(1)}s • ${_lbl}`;
+  }
   document.getElementById('drill-feedback-msg').innerHTML = `<span class="${ok ? 'green' : 'red'}">${ok ? '✓ Correct!' : '✕ Actually:'}</span> ${ansHtml}`;
   document.getElementById('drill-answer-area').classList.add('hidden');
 }
@@ -1922,7 +1220,7 @@ document.getElementById('drill-skip-btn').addEventListener('click', loadNextDril
 document.getElementById('drill-range').addEventListener('change', loadNextDrill);
 document.getElementById('drill-hint-btn').addEventListener('click', () => {
   const n = state.stackNotes[currentDrill.code];
-  document.getElementById('drill-hint-text').textContent = n ? `Peg: ${n}` : `Mirror: #${53 - currentDrill.pos} (${DARWIN_STACK[52 - currentDrill.pos]})`;
+  document.getElementById('drill-hint-text').textContent = n ? `Peg: ${n}` : `Mirror: #${53 - currentDrill.pos} (${ACTIVE_STACK[52 - currentDrill.pos]})`;
 });
 document.getElementById('drill-mark-locked').addEventListener('click', () => { state.lockedCards[currentDrill.code] = 'locked'; saveState(); renderStackChart(); showToast('Locked In!'); });
 document.getElementById('drill-mark-needs').addEventListener('click', () => { state.lockedCards[currentDrill.code] = 'needs'; saveState(); renderStackChart(); showToast('Marked Needs Work'); });
@@ -1934,13 +1232,13 @@ document.querySelectorAll('.quiz-type-btn').forEach(b => b.addEventListener('cli
 
 function initACAAN() {
   const sel = document.getElementById('acaan-card');
-  sel.innerHTML = DARWIN_STACK.map((c, i) => `<option value="${c}">${c} (#${i + 1})</option>`).join('');
+  sel.innerHTML = ACTIVE_STACK.map((c, i) => `<option value="${c}">${c} (#${i + 1})</option>`).join('');
   const upd = () => {
     const c = sel.value;
     const t = Math.max(1, Math.min(52, parseInt(document.getElementById('acaan-pos').value, 10) || 1));
-    const cur = DARWIN_STACK.indexOf(c) + 1;
+    const cur = ACTIVE_STACK.indexOf(c) + 1;
     const off = (cur - t + 52) % 52;
-    const cut = DARWIN_STACK[(off - 1 + 52) % 52];
+    const cut = ACTIVE_STACK[(off - 1 + 52) % 52];
     document.getElementById('acaan-res-current').textContent = `#${cur}`;
     document.getElementById('acaan-res-offset').textContent = off === 0 ? 'None' : `${off} cards`;
     document.getElementById('acaan-res-cutcard').innerHTML = renderBikeChip(cut, 'lg');
@@ -1951,9 +1249,9 @@ function initACAAN() {
 }
 
 // Faro Lab
-let faroBase = [...DARWIN_STACK], faroDeck = [...DARWIN_STACK], faroHist = [], dragCode = null, faroTapMode = false, faroTapPick = null;
+let faroBase = [...ACTIVE_STACK], faroDeck = [...ACTIVE_STACK], faroHist = [], dragCode = null, faroTapMode = false, faroTapPick = null;
 function setFaroSeed(s) {
-  faroBase = s === 'aronson' ? [...DARWIN_STACK] : s === 'ndo' ? [...US_NDO] : [...SWAPPED_NDO];
+  faroBase = s === 'aronson' ? [...ACTIVE_STACK] : s === 'ndo' ? [...US_NDO] : [...SWAPPED_NDO];
   faroDeck = [...faroBase];
   faroHist = [];
   document.querySelectorAll('.faro-seed-btn').forEach(b => b.classList.toggle('primary', b.dataset.faroSeed === s));
@@ -1966,9 +1264,9 @@ function renderFaro() {
   let t = [...faroDeck], cyc = -1;
   for (let i = 1; i <= 8; i++) { t = applyOutFaro(t); if (t.join(',') === faroBase.join(',')) { cyc = i; break; } }
   document.getElementById('faro-target-ndo').textContent = cyc > 0 ? `${cyc} Out-Faro${cyc > 1 ? 's' : ''} to Base` : 'Custom order';
-  const ortizMatches = faroDeck.reduce((cnt, c, i) => cnt + (c === DARWIN_STACK[i] ? 1 : 0), 0);
-  const om = document.getElementById('faro-ortiz-match');
-  if (om) om.textContent = `${ortizMatches}/52 Aronson`;
+  const stackMatches = faroDeck.reduce((cnt, c, i) => cnt + (c === ACTIVE_STACK[i] ? 1 : 0), 0);
+  const om = document.getElementById('faro-stack-match');
+  if (om) om.textContent = `${stackMatches}/52 Aronson`;
   const grid = document.getElementById('faro-deck-grid');
   grid.innerHTML = '';
   faroDeck.forEach((code, idx) => {
@@ -2070,12 +1368,24 @@ function renderCatalog() {
   document.getElementById('catalog-match-pill').textContent = String(list.length);
   const el = document.getElementById('catalog-list');
   el.innerHTML = '';
+  const diffCls = d => d === 'Beginner' ? 'diff-beg' : d === 'Intermediate' ? 'diff-int' : d === 'Advanced' ? 'diff-adv' : '';
   list.forEach(e => {
-    const slNames = (e.sleightIds || []).map(getSleightNameById);
     const card = document.createElement('div');
     card.className = 'card';
+    const imp = e.stackImpact || '';
+    const impCls = imp.toLowerCase().includes('preserves') ? 'green' : imp.toLowerCase().includes('destroys') ? 'warn' : '';
     card.innerHTML = `<div class="col grow">
-      <div class="row-start"><div><h3 style="margin:0;font-size:14px;color:var(--text);">${esc(e.name)}</h3><p class="gold" style="margin:2px 0 0;font-size:11px;">${esc(e.book)}${e.page ? ' • ' + esc(e.page) : ''}</p></div><span class="pill ${categoryTagClass(e.stackImpact || e.venue || '')}">${esc(e.difficulty || '—')}</span></div>
+      <div class="row-start">
+        <div>
+          <h3 style="margin:0;font-size:14px;color:var(--text);">${esc(e.name)}</h3>
+          <p style="margin:2px 0 0;font-size:11px;color:var(--pillar-repertoire);font-weight:600;">${esc(e.book)}${e.page ? ' • ' + esc(e.page) : ''}</p>
+        </div>
+        <span class="pill ${diffCls(e.difficulty)}">${esc(e.difficulty || '—')}</span>
+      </div>
+      <div class="row wrap" style="gap:5px;">
+        ${e.venue ? `<span class="pill">${esc(e.venue)}</span>` : ''}
+        ${imp && imp !== 'N/A' ? `<span class="pill ${impCls}">${esc(imp)}</span>` : ''}
+      </div>
       <p style="margin:0;font-size:12px;color:var(--muted);">${esc(e.summary)}</p>
       ${(e.sleightIds || []).length ? `<div class="row wrap" style="gap:4px;margin-top:4px;">${(e.sleightIds || []).map(sid => {
         const sObj = state.sleights.find(x => x.id === sid);
@@ -2085,7 +1395,7 @@ function renderCatalog() {
       }).join('')}</div>` : ''}
     </div>
     <div class="row-between divider-top">
-      <div class="row"><button data-send-r="${esc(e.id)}" class="btn sm primary">→ Pool</button><button data-sched-ef="${esc(e.id)}" class="btn sm" title="Schedule">📅</button></div>
+      <div class="row"><button data-send-r="${esc(e.id)}" class="btn sm primary">→ Pool</button><button data-sched-ef="${esc(e.id)}" class="btn sm" title="Schedule">${CAL_ICO}</button></div>
       <div class="row"><button data-edit-e="${esc(e.id)}" class="text-btn">Edit</button><button data-del-e="${esc(e.id)}" class="text-btn danger">Del</button></div>
     </div>`;
     el.appendChild(card);
@@ -2398,7 +1708,7 @@ function logColdAttempt(sleightId, hit) {
   sl.coldMisses = (Number(sl.coldMisses) || 0) + (hit ? 0 : 1);
   sl.lastPracticed = todayISO();
   saveState();
-  renderSleights();
+  renderSleights({ keepOrder: true });
   renderRoutines();
   showToast(`${sl.name}: ${hit ? 'Cold Hit ✓' : 'Flash ✕'} (${sl.coldHits}/${sl.coldHits + sl.coldMisses})`);
 }
@@ -2619,35 +1929,87 @@ function openAddEffectToRoutineModal(r) {
   }));
   document.getElementById('ci-ef').addEventListener('click', () => openWorkingEffectModal(r, null));
 }
-function renderEffectCardHtml(ef, scopeKey) {
+// Floating Action Popover Menu (•••)
+let activeMenuAnchor = null;
+function closeActionMenu() {
+  const pop = document.getElementById('action-menu-pop');
+  if (pop) { pop.classList.add('hidden'); pop.innerHTML = ''; }
+  activeMenuAnchor = null;
+}
+function openActionMenu(anchorEl, items) {
+  const pop = document.getElementById('action-menu-pop');
+  if (!pop || !anchorEl) return;
+  if (activeMenuAnchor === anchorEl && !pop.classList.contains('hidden')) {
+    closeActionMenu();
+    return;
+  }
+  activeMenuAnchor = anchorEl;
+  pop.innerHTML = '';
+  items.forEach(item => {
+    if (item.sep) {
+      const sep = document.createElement('div');
+      sep.className = 'action-menu-sep';
+      pop.appendChild(sep);
+      return;
+    }
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `action-menu-item ${item.danger ? 'danger' : ''}`;
+    btn.innerHTML = `<span>${esc(item.label)}</span>${item.meta ? `<span class="dim" style="font-size:10px;">${esc(item.meta)}</span>` : ''}`;
+    btn.addEventListener('click', ev => {
+      ev.stopPropagation();
+      closeActionMenu();
+      if (item.onClick) item.onClick();
+    });
+    pop.appendChild(btn);
+  });
+  pop.classList.remove('hidden');
+  const rect = anchorEl.getBoundingClientRect();
+  const pw = pop.offsetWidth || 184;
+  const ph = pop.offsetHeight || 160;
+  let left = rect.right - pw;
+  if (left < 10) left = 10;
+  if (left + pw > window.innerWidth - 10) left = window.innerWidth - pw - 10;
+  let top = rect.bottom + 6;
+  if (top + ph > window.innerHeight - 16) top = Math.max(10, rect.top - ph - 6);
+  pop.style.left = `${left}px`;
+  pop.style.top = `${top}px`;
+}
+document.addEventListener('click', e => {
+  const pop = document.getElementById('action-menu-pop');
+  if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target) && (!activeMenuAnchor || !activeMenuAnchor.contains(e.target))) {
+    closeActionMenu();
+  }
+});
+window.addEventListener('scroll', closeActionMenu, true);
+
+function renderEffectCardHtml(ef, scopeKey, effectCount = 1) {
   const beats = ef.beats || [];
   const weakest = effectWeakestLevel(ef);
   const pres = state.presentations.find(p => (p.effectTitle || '').toLowerCase() === (ef.title || '').toLowerCase());
   const a = ef.audit || {};
   const hasAudit = Boolean(a.threeSentence || a.mustBelieve || a.criticalInterval || a.angles || a.out);
+  const dm = dmScoreCount(ef);
   const isRoutine = scopeKey !== 'pool';
   return `<div class="subcard">
-    <div class="row-start wrap">
-      <div>
+    <div class="row-start">
+      <div class="grow">
         <div class="row wrap" style="gap:6px;">
           <h4 style="margin:0;font-size:14px;color:var(--text);">${esc(ef.title)}</h4>
           ${weakest !== null ? `<span class="pill ${weakest > 0 ? 'lv' + weakest : ''}" title="Weakest sleight in this effect">${weakest > 0 ? weakest + '/5 Ready' : 'Unrated'}</span>` : ''}
-          ${(() => { const dm = dmScoreCount(ef); return dm > 0 ? `<span class="pill dm-score">DM ${dm}/5</span>` : ''; })()}
+          ${dm > 0 ? `<span class="pill dm-score">DM ${dm}/5</span>` : (hasAudit ? '<span class="pill green" title="Effect Audit complete">Audited</span>' : '')}
           ${ef.reaction && (ef.reaction.climax || ef.reaction.hook) ? `<span class="pill react-pill">Rx ${ef.reaction.climax || 0}/5</span>` : ''}
           ${ef.reaction && ef.reaction.heat >= 2 ? `<span class="pill heat-warn">Heat ${ef.reaction.heat}/3</span>` : ''}
         </div>
-        <div class="row wrap" style="margin-top:2px;gap:6px;">
+        <div class="row wrap" style="margin-top:3px;gap:6px;">
           ${ef.book ? `<span class="gold" style="font-size:10px;">${esc(ef.book)}</span>` : ''}
-          ${ef.stackImpact ? `<span class="pill">${esc(ef.stackImpact)}</span>` : ''}
+          ${ef.stackImpact && ef.stackImpact !== 'N/A' ? `<span class="pill">${esc(ef.stackImpact)}</span>` : ''}
         </div>
       </div>
-      <div class="row wrap">
-        ${isRoutine ? `<span class="order-btns"><button data-mv-ef data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" data-dir="-1" class="btn sm" title="Move effect up">↑</button><button data-mv-ef data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" data-dir="1" class="btn sm" title="Move effect down">↓</button><button data-to-pool data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" class="btn sm" title="Send back to Pool">↙</button></span>` : ''}
-        <button data-rx-we data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" class="btn sm" title="Rate audience reaction">React</button>
-        <button data-audit-we data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" class="btn sm ${hasAudit ? 'green-outline' : ''}" title="Effect Design Audit">Audit</button>
+      <div class="row shrink0" style="gap:4px;">
+        ${isRoutine && effectCount > 1 ? `<button data-mv-ef data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" data-dir="-1" class="icon-btn sm" title="Move effect up">↑</button><button data-mv-ef data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" data-dir="1" class="icon-btn sm" title="Move effect down">↓</button>` : ''}
         ${pres ? `<button data-open-pres="${pres.id}" class="btn sm gold-outline" title="Open Script">Script</button>` : ''}
-        <button data-edit-we data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" class="text-btn muted">Edit</button>
-        <button data-del-we data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" class="text-btn danger">Remove</button>
+        <button type="button" data-ef-menu data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" class="more-btn" aria-label="Effect actions" title="More actions">⋯</button>
       </div>
     </div>
     ${hasAudit ? `<div class="audit-box"><div class="audit-grid">${a.mustBelieve ? `<div><strong>Must-Believe:</strong> ${esc(a.mustBelieve)}</div>` : ''}${a.angles ? `<div><strong>Angles:</strong> ${esc(a.angles)}</div>` : ''}${a.out ? `<div><strong>Out:</strong> ${esc(a.out)}</div>` : ''}</div></div>` : ''}
@@ -2659,15 +2021,18 @@ function renderEffectCardHtml(ef, scopeKey) {
         return `<div class="beat-card">
           <div class="row-start">
             <div class="grow"><div class="mono dim" style="font-size:9px;">BEAT ${bi + 1}</div>${b.patter ? `<p style="margin:2px 0 0;font-style:italic;color:var(--text);">${esc(b.patter)}</p>` : '<p class="dim" style="margin:2px 0 0;font-style:italic;">No patter yet</p>'}</div>
-            <div class="row shrink0">
-              <button data-mv-b data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" data-bi="${bi}" data-dir="-1" class="text-btn muted" title="Move beat up">↑</button>
-              <button data-mv-b data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" data-bi="${bi}" data-dir="1" class="text-btn muted" title="Move beat down">↓</button>
+            <div class="row shrink0" style="gap:4px;">
+              ${beats.length > 1 ? `<button data-mv-b data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" data-bi="${bi}" data-dir="-1" class="text-btn muted" title="Move beat up">↑</button><button data-mv-b data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" data-bi="${bi}" data-dir="1" class="text-btn muted" title="Move beat down">↓</button>` : ''}
               <button data-eb data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" data-bi="${bi}" class="text-btn">Edit</button>
-              <button data-db data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" data-bi="${bi}" class="text-btn muted">×</button>
+              <button data-db data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" data-bi="${bi}" class="text-btn muted" title="Delete beat">×</button>
             </div>
           </div>
           <div class="row wrap divider-soft" style="justify-content:space-between;">
-            <div class="row wrap"><span class="muted" style="font-size:10px;font-weight:700;text-transform:uppercase;">Sleight:</span><strong class="gold">${esc(b.move || '—')}</strong>${prof ? `<span class="pill ${profMatch && profMatch.proficiency > 0 ? 'lv' + profMatch.proficiency : ''}">${esc(prof)}</span>` : ''}</div>
+            <div class="row wrap" style="gap:5px;">
+              <span class="muted" style="font-size:10px;font-weight:700;text-transform:uppercase;">Sleight:</span>
+              ${profMatch ? `<button type="button" data-beat-drill="${esc(profMatch.id)}" class="beat-sleight-link" title="Open Sleight Drill">${esc(b.move || '—')}</button>` : `<strong class="gold">${esc(b.move || '—')}</strong>`}
+              ${prof ? `<span class="pill ${profMatch && profMatch.proficiency > 0 ? 'lv' + profMatch.proficiency : ''}">${esc(prof)}</span>` : ''}
+            </div>
             ${profMatch ? `<div class="beat-prof-row" title="Update sleight proficiency">${[1,2,3,4,5].map(l => `<button type="button" data-beat-rate data-sid="${esc(profMatch.id)}" data-lvl="${l}" class="beat-prof-btn ${(profMatch.proficiency || 0) >= l ? 'lv' + (profMatch.proficiency || l) : ''}">${l}</button>`).join('')}</div>` : ''}
           </div>
           ${b.cue ? `<p class="muted" style="margin:0;font-size:11px;">Note: ${esc(b.cue)}</p>` : ''}
@@ -2696,42 +2061,81 @@ function renderRoutines() {
   state.routines.forEach(r => {
     const card = document.createElement('div');
     card.className = 'card';
-    card.innerHTML = `<div class="row-start wrap">
-      <div>
-        <div class="row wrap"><h3 style="margin:0;font-size:16px;color:var(--text);">${esc(r.title)}</h3><span class="pill mono">${formatRuntime(routineRuntimeSec(r))}</span>${(() => { const w = routineWeakestLevel(r); return w !== null ? `<span class="pill ${w > 0 ? 'lv' + w : ''}" title="Weakest sleight in routine">${w > 0 ? w + '/5 Set Ready' : 'Unrated'}</span>` : ''; })()}</div>
+    const effs = r.effects || [];
+    card.innerHTML = `<div class="row-start">
+      <div class="grow">
+        <div class="row wrap" style="gap:6px;"><h3 style="margin:0;font-size:16px;color:var(--text);">${esc(r.title)}</h3><span class="pill mono">${formatRuntime(routineRuntimeSec(r))}</span>${(() => { const w = routineWeakestLevel(r); return w !== null ? `<span class="pill ${w > 0 ? 'lv' + w : ''}" title="Weakest sleight in routine">${w > 0 ? w + '/5 Set Ready' : 'Unrated'}</span>` : ''; })()}</div>
         ${routineStackWarnings(r).map(msg => `<div class="pill warn" style="margin-top:4px;white-space:normal;">${esc(msg)}</div>`).join('')}
-        ${r.notes ? `<p class="muted" style="margin:2px 0 0;font-size:11px;">${esc(r.notes)}</p>` : ''}
+        ${r.notes ? `<p class="muted" style="margin:3px 0 0;font-size:11px;">${esc(r.notes)}</p>` : ''}
       </div>
-      <div class="row wrap">
-        <button data-sched-r="${r.id}" class="btn sm" title="Schedule">📅</button>
-        <button data-setup="${r.id}" class="btn sm" title="Pre-Show Setup Checklist">Setup</button>
-        <button data-prac="${r.id}" class="btn sm gold-outline">⛶ Practice</button>
-        <button data-er="${r.id}" class="btn sm">Edit</button>
-        <button data-dr="${r.id}" class="btn sm danger">Del</button>
+      <div class="row shrink0" style="gap:6px;">
+        <button data-prac="${r.id}" class="btn sm primary">⛶ Practice</button>
+        <button type="button" data-r-menu="${r.id}" class="more-btn" aria-label="Routine actions" title="More actions">⋯</button>
       </div>
     </div>
-    <div class="col">${(r.effects || []).map(ef => renderEffectCardHtml(ef, r.id)).join('')}<button data-add-ef-to="${r.id}" class="btn dashed">+ Add Effect to Routine</button></div>`;
+    <div class="col">${effs.map(ef => renderEffectCardHtml(ef, r.id, effs.length)).join('')}<button data-add-ef-to="${r.id}" class="btn dashed">+ Add Effect to Routine</button></div>`;
     list.appendChild(card);
   });
   document.getElementById('working-effects-pool').innerHTML = state.workingEffects.length
-    ? state.workingEffects.map(ef => renderEffectCardHtml(ef, 'pool')).join('')
+    ? state.workingEffects.map(ef => renderEffectCardHtml(ef, 'pool', state.workingEffects.length)).join('')
     : '<div class="dim" style="font-size:12px;font-style:italic;">Pool is empty.</div>';
 
-  list.querySelectorAll('[data-setup]').forEach(b => b.addEventListener('click', () => { const r = state.routines.find(x => x.id === b.dataset.setup); if (r) openSetupSheetModal(r); }));
   list.querySelectorAll('[data-prac]').forEach(b => b.addEventListener('click', () => { const r = state.routines.find(x => x.id === b.dataset.prac); if (r) openPracticeWindow([r], r.title); }));
-  list.querySelectorAll('[data-sched-r]').forEach(b => b.addEventListener('click', () => { const r = state.routines.find(x => x.id === b.dataset.schedR); if (r) openScheduleModal('routine', r.id, r.title); }));
-  list.querySelectorAll('[data-er]').forEach(b => b.addEventListener('click', () => { const r = state.routines.find(x => x.id === b.dataset.er); if (r) openRoutineModal(r); }));
-  list.querySelectorAll('[data-dr]').forEach(b => b.addEventListener('click', () => { if (!confirm('Delete this routine?')) return; state.routines = state.routines.filter(x => x.id !== b.dataset.dr); saveState(); renderRoutines(); }));
   list.querySelectorAll('[data-add-ef-to]').forEach(b => b.addEventListener('click', () => { const r = state.routines.find(x => x.id === b.dataset.addEfTo); if (r) openAddEffectToRoutineModal(r); }));
+  list.querySelectorAll('[data-r-menu]').forEach(b => b.addEventListener('click', ev => {
+    ev.stopPropagation();
+    const r = state.routines.find(x => x.id === b.dataset.rMenu);
+    if (!r) return;
+    openActionMenu(b, [
+      { label: 'Pre-Show Setup', meta: 'Checklist', onClick: () => openSetupSheetModal(r) },
+      { label: 'Schedule Practice', meta: 'Calendar', onClick: () => openScheduleModal('routine', r.id, r.title) },
+      { label: 'Edit Routine', onClick: () => openRoutineModal(r) },
+      { sep: true },
+      { label: 'Delete Routine', danger: true, onClick: () => {
+        if (!confirm(`Delete routine "${r.title}"?`)) return;
+        state.routines = state.routines.filter(x => x.id !== r.id);
+        saveState(); renderRoutines();
+      }}
+    ]);
+  }));
 
   const root = document.getElementById('tab-routines');
-  root.querySelectorAll('[data-edit-we]').forEach(b => b.addEventListener('click', () => { const { r, ef } = locateEffect(b.dataset.scope, b.dataset.ef); if (ef) openWorkingEffectModal(r || null, ef); }));
-  root.querySelectorAll('[data-del-we]').forEach(b => b.addEventListener('click', () => {
+  root.querySelectorAll('[data-ef-menu]').forEach(b => b.addEventListener('click', ev => {
+    ev.stopPropagation();
     const sk = b.dataset.scope, eid = b.dataset.ef;
-    if (!confirm('Remove this effect?')) return;
-    if (sk === 'pool') state.workingEffects = state.workingEffects.filter(x => x.id !== eid);
-    else { const r = state.routines.find(x => x.id === sk); if (r) r.effects = (r.effects || []).filter(x => x.id !== eid); }
-    saveState(); renderRoutines();
+    const { r, ef } = locateEffect(sk, eid);
+    if (!ef) return;
+    const pres = state.presentations.find(p => (p.effectTitle || '').toLowerCase() === (ef.title || '').toLowerCase());
+    const a = ef.audit || {};
+    const hasAudit = Boolean(a.threeSentence || a.mustBelieve || a.criticalInterval || a.angles || a.out);
+    const dm = dmScoreCount(ef);
+    const rx = ef.reaction;
+    const items = [
+      { label: 'Performance Rating', meta: rx && (rx.climax || rx.hook) ? `Rx ${rx.climax || 0}/5` : 'React', onClick: () => openReactionModal(ef) },
+      { label: 'Effect Audit', meta: dm > 0 ? `DM ${dm}/5` : (hasAudit ? '✓ Done' : '3-Sentence'), onClick: () => openAuditModal(ef) },
+      pres
+        ? { label: 'Open Script', onClick: () => openPresentationModal(pres) }
+        : { label: 'Write Script', onClick: () => openPresentationModal({ id:'', effectTitle: ef.title, premise:'', hook:'', fullPatter:'', closing:'', theoryRef:'' }) },
+      { label: 'Edit Effect', onClick: () => openWorkingEffectModal(r || null, ef) }
+    ];
+    if (sk !== 'pool') {
+      items.push({ label: 'Move to Pool', meta: '↩', onClick: () => {
+        const idx = (r.effects || []).findIndex(x => x.id === eid);
+        if (idx >= 0) {
+          const [moved] = r.effects.splice(idx, 1);
+          state.workingEffects.unshift(moved);
+          saveState(); renderRoutines(); showToast(`Moved "${moved.title}" to Pool.`);
+        }
+      }});
+    }
+    items.push({ sep: true });
+    items.push({ label: 'Remove Effect', danger: true, onClick: () => {
+      if (!confirm(`Remove "${ef.title}"?`)) return;
+      if (sk === 'pool') state.workingEffects = state.workingEffects.filter(x => x.id !== eid);
+      else if (r) r.effects = (r.effects || []).filter(x => x.id !== eid);
+      saveState(); renderRoutines();
+    }});
+    openActionMenu(b, items);
   }));
   root.querySelectorAll('[data-ab]').forEach(b => b.addEventListener('click', () => { const { ef } = locateEffect(b.dataset.scope, b.dataset.ef); if (ef) openBeatForm(ef, null); }));
   root.querySelectorAll('[data-eb]').forEach(b => b.addEventListener('click', () => { const { ef } = locateEffect(b.dataset.scope, b.dataset.ef); if (ef) openBeatForm(ef, Number(b.dataset.bi)); }));
@@ -2739,7 +2143,6 @@ function renderRoutines() {
     const { ef } = locateEffect(b.dataset.scope, b.dataset.ef);
     if (ef && confirm('Delete this beat?')) { ef.beats.splice(Number(b.dataset.bi), 1); saveState(); renderRoutines(); }
   }));
-  root.querySelectorAll('[data-rx-we]').forEach(b => b.addEventListener('click', () => { const { ef } = locateEffect(b.dataset.scope, b.dataset.ef); if (ef) openReactionModal(ef); }));
   root.querySelectorAll('[data-theory-q]').forEach(b => b.addEventListener('click', () => openTheoryQuickView(b.dataset.theoryQ)));
   root.querySelectorAll('[data-beat-landed]').forEach(b => b.addEventListener('click', () => {
     const { ef } = locateEffect(b.dataset.scope, b.dataset.ef);
@@ -2765,17 +2168,10 @@ function renderRoutines() {
     ef.beats[bi].fails = 0;
     saveState(); renderRoutines(); showToast('Beat miss count reset to 0.');
   }));
-  root.querySelectorAll('[data-audit-we]').forEach(b => b.addEventListener('click', () => { const { ef } = locateEffect(b.dataset.scope, b.dataset.ef); if (ef) openAuditModal(ef); }));
   root.querySelectorAll('[data-open-pres]').forEach(b => b.addEventListener('click', () => { const p = state.presentations.find(x => x.id === b.dataset.openPres); if (p) openPresentationModal(p); }));
-  root.querySelectorAll('[data-to-pool]').forEach(b => b.addEventListener('click', () => {
-    const r = state.routines.find(x => x.id === b.dataset.scope);
-    if (!r) return;
-    const idx = (r.effects || []).findIndex(x => x.id === b.dataset.ef);
-    if (idx >= 0) {
-      const [ef] = r.effects.splice(idx, 1);
-      state.workingEffects.unshift(ef);
-      saveState(); renderRoutines(); showToast(`Moved "${ef.title}" to Pool.`);
-    }
+  root.querySelectorAll('[data-beat-drill]').forEach(b => b.addEventListener('click', () => {
+    const activeIds = [...getRoutineSleightIds()];
+    openSleightDrill(b.dataset.beatDrill, activeIds.length ? activeIds : null);
   }));
   root.querySelectorAll('[data-mv-ef]').forEach(b => b.addEventListener('click', () => {
     const dir = Number(b.dataset.dir);
@@ -2853,7 +2249,7 @@ function openRoutineModal(existing = null) {
 document.getElementById('add-routine-btn').addEventListener('click', () => openRoutineModal());
 document.getElementById('add-working-effect-btn').addEventListener('click', () => openWorkingEffectModal(null, null));
 
-// Sleights
+// Sleights & Sleight Craft Drill Overlay
 function categoryTagClass(cat = '') {
   const k = String(cat).toLowerCase();
   if (k.includes('stub')) return 'tag-stub';
@@ -2861,6 +2257,7 @@ function categoryTagClass(cat = '') {
   if (k.includes('control')) return 'tag-controls';
   if (k.includes('palm')) return 'tag-palming';
   if (k.includes('deal')) return 'tag-deals';
+  if (k.includes('count')) return 'tag-counts';
   if (k.includes('crimp') || k.includes('glimpse')) return 'tag-crimps';
   if (k.includes('switch') || k.includes('lift')) return 'tag-switches';
   if (k.includes('cut')) return 'tag-cuts';
@@ -2873,25 +2270,65 @@ function sleightBook(s) {
   return (s.sources && s.sources[0] && s.sources[0].book) ? s.sources[0].book : 'Unassigned';
 }
 
+function getSleightBookNote(s) {
+  if (!s || !Array.isArray(s.sources)) return '';
+  const notes = s.sources.map(src => (src && src.note ? src.note.trim() : '')).filter(Boolean);
+  return notes[0] || '';
+}
+
+function getSleightInvisCount(s) {
+  const ic = (s && s.invisCheck) || {};
+  return ['pace', 'grip', 'angles', 'eyes'].filter(k => Boolean(ic[k])).length;
+}
+
 function sleightDiffRank(d) {
   return { Beginner: 1, Intermediate: 2, Advanced: 3 }[d] || 9;
 }
 
 function populateSleightFilters() {
-  const sel = document.getElementById('sleight-book-filter');
-  if (!sel) return;
-  const cur = sel.value || 'ALL';
-  const books = [...new Set(state.sleights.map(sleightBook))].sort();
-  sel.innerHTML = '<option value="ALL">All Books</option>' + books.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
-  if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+  const bSel = document.getElementById('sleight-book-filter');
+  if (bSel) {
+    const cur = bSel.value || 'ALL';
+    const books = [...new Set(state.sleights.map(sleightBook))].sort();
+    bSel.innerHTML = '<option value="ALL">All Books</option>' + books.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+    if ([...bSel.options].some(o => o.value === cur)) bSel.value = cur;
+  }
+  const cSel = document.getElementById('sleight-cat-filter');
+  if (cSel) {
+    const curC = cSel.value || 'ALL';
+    const cats = [...new Set(state.sleights.map(s => s.category || 'Custom'))].sort();
+    cSel.innerHTML = '<option value="ALL">Category: Any</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    if ([...cSel.options].some(o => o.value === curC)) cSel.value = curC;
+  }
+}
+
+function openQuickSleightNoteModal(s) {
+  if (!s) return;
+  openModal(`Personal Note: ${s.name}`, `
+    <form id="qsn-form" class="col">
+      ${getSleightBookNote(s) ? `<div class="sleight-book-note">${esc(getSleightBookNote(s))}</div>` : ''}
+      <textarea name="myNote" rows="4" class="textarea" placeholder="Handling cue, mirror tell, grip tweak...">${esc(s.myNote || '')}</textarea>
+      <button type="submit" class="btn primary full">Save Note</button>
+    </form>
+  `);
+  document.getElementById('qsn-form').addEventListener('submit', ev => {
+    ev.preventDefault();
+    s.myNote = new FormData(ev.target).get('myNote').trim();
+    saveState();
+    renderSleights({ keepOrder: true });
+    if (sleightDrillState.activeId === s.id) renderSleightDrill();
+    closeModal();
+    showToast('Note saved.');
+  });
 }
 
 function openEditSleightModal(existing = null) {
-  const s = existing || { id: '', name: '', category: 'Controls', difficulty: 'Intermediate', book: '', page: '', darwinStance: 'Endorsed', sources: [], proficiency: 0, myNote: '' };
+  const s = existing || { id: '', name: '', category: 'Controls', difficulty: 'Intermediate', book: '', page: '', sources: [], proficiency: 0, myNote: '' };
   const src0 = (s.sources && s.sources[0]) || {};
   const bookVal = s.book || src0.book || '';
   const pageVal = s.page || src0.page || '';
   const diffVal = s.difficulty || 'Intermediate';
+  const allSources = (s.sources || []).filter(x => x && (x.book || x.note));
 
   openModal(existing ? `Edit Sleight: ${s.name}` : 'Add Sleight', `
     <form id="es-form" class="col">
@@ -2908,7 +2345,14 @@ function openEditSleightModal(existing = null) {
         <input name="book" class="input" value="${esc(bookVal)}" placeholder="Book" />
         <input name="page" class="input" value="${esc(pageVal)}" placeholder="Page (e.g. p. 42)" />
       </div>
-      <textarea name="myNote" rows="3" class="textarea" placeholder="Personal notes / handling">${esc(s.myNote || '')}</textarea>
+      ${allSources.length ? `
+        <div class="subcard" style="gap:6px;padding:10px;">
+          <div class="section-label">Book Reference${allSources.length > 1 ? 's' : ''}</div>
+          ${allSources.map(src => `<div style="font-size:11.5px;"><strong style="color:var(--text);">${esc(src.book || '')}${src.page ? ' • ' + esc(src.page) : ''}</strong>${src.note ? `<div class="muted" style="margin-top:2px;">${esc(src.note)}</div>` : ''}</div>`).join('')}
+        </div>
+      ` : ''}
+      <textarea name="bookNote" rows="2" class="textarea" placeholder="Book technical cue (optional)">${esc(src0.note || '')}</textarea>
+      <textarea name="myNote" rows="3" class="textarea" placeholder="My personal notes / tells / handling">${esc(s.myNote || '')}</textarea>
       <div class="row">
         ${existing ? '<button type="button" id="es-delete-btn" class="btn danger">Delete</button>' : ''}
         <button type="submit" class="btn primary grow">Save Sleight</button>
@@ -2919,6 +2363,7 @@ function openEditSleightModal(existing = null) {
   const delBtn = document.getElementById('es-delete-btn');
   if (delBtn && existing) {
     delBtn.addEventListener('click', () => {
+      if (!confirm(`Delete sleight "${existing.name}"?`)) return;
       state.sleights = state.sleights.filter(x => x.id !== existing.id);
       saveState(); populateSleightFilters(); renderSleights(); closeModal(); showToast('Sleight deleted.');
     });
@@ -2931,6 +2376,7 @@ function openEditSleightModal(existing = null) {
     const difficulty = fd.get('difficulty');
     const book = fd.get('book').trim();
     const page = fd.get('page').trim();
+    const bookNote = fd.get('bookNote').trim();
     const myNote = fd.get('myNote').trim();
 
     if (existing) {
@@ -2940,10 +2386,11 @@ function openEditSleightModal(existing = null) {
       existing.book = book;
       existing.page = page;
       existing.myNote = myNote;
-      if (book || page) {
+      if (book || page || bookNote) {
         existing.sources = existing.sources && existing.sources.length ? existing.sources : [{}];
         if (book) existing.sources[0].book = book;
         if (page) existing.sources[0].page = page;
+        existing.sources[0].note = bookNote;
       }
     } else {
       state.sleights.unshift({
@@ -2953,8 +2400,7 @@ function openEditSleightModal(existing = null) {
         difficulty,
         book,
         page,
-        darwinStance: 'Custom',
-        sources: (book || page) ? [{ book, page, note: '' }] : [],
+        sources: (book || page || bookNote) ? [{ book, page, note: bookNote }] : [],
         proficiency: 0,
         myNote
       });
@@ -2967,98 +2413,418 @@ function openEditSleightModal(existing = null) {
   });
 }
 
+// Thumb-Friendly Fullscreen Sleight Drill Overlay
+const INVIS_ITEMS = [
+  { key: 'pace', label: 'Uniform Pace', sub: 'No speed-up before or during the move' },
+  { key: 'grip', label: 'Natural Grip', sub: 'Same relaxed hold as fair handling' },
+  { key: 'angles', label: 'Angles / Mirror', sub: 'Clean from front, left, and right' },
+  { key: 'eyes', label: 'Eyes Up', sub: 'Executed cleanly without looking down' }
+];
+let sleightDrillState = {
+  activeId: null,
+  queue: [],
+  streak: 0,
+  target: 10,
+  editingNote: false,
+  pulse: ''
+};
+
+function openSleightDrill(sleightId, queueIds = null) {
+  const sl = state.sleights.find(x => x.id === sleightId);
+  if (!sl) return;
+  closeActionMenu();
+  const q = (Array.isArray(queueIds) && queueIds.length && queueIds.includes(sleightId))
+    ? [...queueIds]
+    : [sleightId];
+  sleightDrillState.activeId = sleightId;
+  sleightDrillState.queue = q;
+  sleightDrillState.streak = 0;
+  sleightDrillState.editingNote = false;
+  sleightDrillState.pulse = '';
+  document.getElementById('sleight-drill-overlay').classList.remove('hidden');
+  renderSleightDrill();
+}
+
+function closeSleightDrill() {
+  sleightDrillState.activeId = null;
+  document.getElementById('sleight-drill-overlay').classList.add('hidden');
+  renderSleights({ keepOrder: true });
+  renderRoutines();
+  if (activeGroup === 'repertoire' && activeSub === 'overview') renderRepOverview();
+}
+
+function recordSleightDrillAttempt(isHit) {
+  const s = state.sleights.find(x => x.id === sleightDrillState.activeId);
+  if (!s) return;
+  s.coldHits = (Number(s.coldHits) || 0) + (isHit ? 1 : 0);
+  s.coldMisses = (Number(s.coldMisses) || 0) + (isHit ? 0 : 1);
+  s.lastPracticed = todayISO();
+  if (isHit) {
+    sleightDrillState.streak += 1;
+    if (sleightDrillState.streak > (Number(s.bestStreak) || 0)) {
+      s.bestStreak = sleightDrillState.streak;
+    }
+    sleightDrillState.pulse = 'ok';
+    if (sleightDrillState.streak === sleightDrillState.target) {
+      showToast(`${s.name}: ${sleightDrillState.target}/${sleightDrillState.target} clean in a row!`);
+    }
+  } else {
+    sleightDrillState.streak = 0;
+    sleightDrillState.pulse = 'bad';
+  }
+  saveState();
+  renderSleightDrill();
+  clearTimeout(window._sdrillPulseTimer);
+  window._sdrillPulseTimer = setTimeout(() => {
+    const c = document.getElementById('sdrill-streak-card');
+    if (c) c.classList.remove('pulse-ok', 'pulse-bad');
+  }, 260);
+}
+
+function renderSleightDrill() {
+  const ov = document.getElementById('sleight-drill-overlay');
+  const s = state.sleights.find(x => x.id === sleightDrillState.activeId);
+  if (!ov || !s) return;
+
+  const q = sleightDrillState.queue;
+  const qi = q.indexOf(s.id);
+  const hasQueue = q.length > 1;
+  const p = Number(s.proficiency) || 0;
+  const hits = Number(s.coldHits) || 0;
+  const misses = Number(s.coldMisses) || 0;
+  const total = hits + misses;
+  const pct = total > 0 ? Math.round((hits / total) * 100) : 0;
+  const best = Math.max(Number(s.bestStreak) || 0, sleightDrillState.streak);
+  const goalPct = Math.min(100, Math.round((sleightDrillState.streak / sleightDrillState.target) * 100));
+  const goalMet = sleightDrillState.streak >= sleightDrillState.target;
+  const ic = s.invisCheck || {};
+  const invisCnt = getSleightInvisCount(s);
+  const srcList = (s.sources || []).filter(x => x && (x.book || x.note));
+  const catName = s.category || 'Controls';
+  const bookLine = sleightBook(s) + ((s.page || (srcList[0] && srcList[0].page)) ? ` • ${s.page || srcList[0].page}` : '');
+
+  ov.innerHTML = `
+    <div class="sdrill-head">
+      <div class="row grow" style="min-width:0;">
+        <button type="button" id="sdrill-back" class="btn sm shrink0">← Back</button>
+        <div class="grow" style="min-width:0;">
+          <div class="truncate" style="font-size:15px;font-weight:700;">${esc(s.name)}</div>
+          <div class="dim truncate" style="font-size:11px;">${esc(catName)} • ${esc(bookLine)}</div>
+        </div>
+      </div>
+      ${hasQueue ? `
+        <div class="row shrink0" style="gap:4px;">
+          <button type="button" id="sdrill-prev" class="icon-btn sm" aria-label="Previous sleight">‹</button>
+          <span class="mono muted" style="font-size:11px;">${qi + 1}/${q.length}</span>
+          <button type="button" id="sdrill-next" class="icon-btn sm" aria-label="Next sleight">›</button>
+        </div>
+      ` : ''}
+    </div>
+
+    <div class="sdrill-body">
+      <div id="sdrill-streak-card" class="sdrill-streak-card ${sleightDrillState.pulse === 'ok' ? 'pulse-ok' : sleightDrillState.pulse === 'bad' ? 'pulse-bad' : ''}">
+        <div class="row-between wrap">
+          <div>
+            <div class="section-label">Cold Streak</div>
+            <div class="row" style="align-items:baseline;gap:6px;margin-top:4px;">
+              <span class="sdrill-streak-num mono ${goalMet ? 'green' : ''}">${sleightDrillState.streak}</span>
+              <span class="muted mono" style="font-size:18px;font-weight:700;">/ ${sleightDrillState.target}</span>
+              ${goalMet ? '<span class="pill green">Goal Hit ✓</span>' : ''}
+            </div>
+          </div>
+          <div class="row" style="gap:4px;">
+            ${[5, 10, 20].map(t => `<button type="button" data-sd-target="${t}" class="btn sm ${sleightDrillState.target === t ? 'primary' : ''}">${t}</button>`).join('')}
+          </div>
+        </div>
+        <div class="sdrill-bar"><div class="sdrill-bar-fill ${goalMet ? 'goal-met' : ''}" style="width:${goalPct}%"></div></div>
+        <div class="row-between muted" style="font-size:11px;">
+          <span>Best Streak: <strong class="mono" style="color:var(--text);">${best}</strong></span>
+          <span>Lifetime Cold: <strong class="mono" style="color:var(--text);">${total ? `${hits}/${total} (${pct}%)` : '—'}</strong></span>
+        </div>
+      </div>
+
+      ${srcList.length ? `
+        <div class="card compact" style="gap:6px;">
+          <div class="section-label">Book Cue</div>
+          ${srcList.map(src => `<div class="sleight-book-note"><strong style="color:var(--text);">${esc(src.book || '')}${src.page ? ' (' + esc(src.page) + ')' : ''}:</strong> ${esc(src.note || 'Referenced technique.')}</div>`).join('')}
+        </div>
+      ` : ''}
+
+      <div class="card compact" style="gap:8px;">
+        <div class="row-between">
+          <div class="section-label">Invisibility Check</div>
+          <span class="pill ${invisCnt === 4 ? 'green' : ''}">${invisCnt}/4</span>
+        </div>
+        <div class="invis-grid">
+          ${INVIS_ITEMS.map(it => {
+            const on = Boolean(ic[it.key]);
+            return `<button type="button" data-sd-invis="${it.key}" class="invis-chip ${on ? 'on' : ''}">
+              <div class="invis-chip-top"><span>${it.label}</span><span>${on ? '✓' : '○'}</span></div>
+              <div class="invis-chip-sub">${it.sub}</div>
+            </button>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="card compact" style="gap:8px;">
+        <div class="row-between">
+          <div class="section-label">Proficiency</div>
+          <span class="pill ${p > 0 ? 'lv' + p : ''}">${p > 0 ? `${p}/5 ${PROF_LABELS[p]}` : 'Unrated'}</span>
+        </div>
+        <div class="prof-row">${[1,2,3,4,5].map(l => `<button type="button" data-sd-rate="${l}" class="prof-seg ${p > 0 && l <= p ? 'lv' + p : ''}" aria-label="Level ${l}: ${PROF_LABELS[l]}"></button>`).join('')}</div>
+      </div>
+
+      <div class="card compact" style="gap:8px;">
+        <div class="row-between">
+          <div class="section-label">My Tell / Handling Note</div>
+          <button type="button" id="sdrill-toggle-note" class="text-btn">${sleightDrillState.editingNote ? 'Cancel' : (s.myNote ? 'Edit' : '+ Add')}</button>
+        </div>
+        ${sleightDrillState.editingNote ? `
+          <form id="sdrill-note-form" class="col">
+            <textarea name="myNote" rows="2" class="textarea" placeholder="What flashed in the mirror? Grip adjustment?">${esc(s.myNote || '')}</textarea>
+            <button type="submit" class="btn sm primary">Save Note</button>
+          </form>
+        ` : (s.myNote ? `<div style="font-size:12px;color:var(--text);">${esc(s.myNote)}</div>` : `<div class="dim" style="font-size:11px;font-style:italic;">No personal handling note yet.</div>`)}
+      </div>
+    </div>
+
+    <div class="sdrill-dock">
+      <div class="sdrill-dock-inner">
+        <button type="button" id="sdrill-flash-btn" class="sdrill-thumb-btn sdrill-thumb-flash">
+          <span>Flash ✕</span>
+          <span class="sub">Reset streak</span>
+        </button>
+        <button type="button" id="sdrill-hit-btn" class="sdrill-thumb-btn sdrill-thumb-hit">
+          <span>Clean Hit ✓</span>
+          <span class="sub">Streak +1</span>
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('sdrill-back')?.addEventListener('click', closeSleightDrill);
+  document.getElementById('sdrill-prev')?.addEventListener('click', () => {
+    const prevIdx = (qi - 1 + q.length) % q.length;
+    sleightDrillState.activeId = q[prevIdx];
+    sleightDrillState.streak = 0;
+    sleightDrillState.editingNote = false;
+    sleightDrillState.pulse = '';
+    renderSleightDrill();
+  });
+  document.getElementById('sdrill-next')?.addEventListener('click', () => {
+    const nextIdx = (qi + 1) % q.length;
+    sleightDrillState.activeId = q[nextIdx];
+    sleightDrillState.streak = 0;
+    sleightDrillState.editingNote = false;
+    sleightDrillState.pulse = '';
+    renderSleightDrill();
+  });
+  ov.querySelectorAll('[data-sd-target]').forEach(b => b.addEventListener('click', () => {
+    sleightDrillState.target = Number(b.dataset.sdTarget);
+    renderSleightDrill();
+  }));
+  ov.querySelectorAll('[data-sd-invis]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.sdInvis;
+    s.invisCheck = s.invisCheck || {};
+    s.invisCheck[k] = !s.invisCheck[k];
+    saveState();
+    renderSleightDrill();
+  }));
+  ov.querySelectorAll('[data-sd-rate]').forEach(b => b.addEventListener('click', () => {
+    const v = Number(b.dataset.sdRate);
+    s.proficiency = s.proficiency === v ? 0 : v;
+    saveState();
+    renderSleightDrill();
+  }));
+  document.getElementById('sdrill-toggle-note')?.addEventListener('click', () => {
+    sleightDrillState.editingNote = !sleightDrillState.editingNote;
+    renderSleightDrill();
+  });
+  document.getElementById('sdrill-note-form')?.addEventListener('submit', ev => {
+    ev.preventDefault();
+    s.myNote = new FormData(ev.target).get('myNote').trim();
+    sleightDrillState.editingNote = false;
+    saveState();
+    renderSleightDrill();
+    showToast('Note saved.');
+  });
+  document.getElementById('sdrill-hit-btn')?.addEventListener('click', () => recordSleightDrillAttempt(true));
+  document.getElementById('sdrill-flash-btn')?.addEventListener('click', () => recordSleightDrillAttempt(false));
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeActionMenu();
+    if (sleightDrillState.activeId) { closeSleightDrill(); return; }
+  }
+  if (!sleightDrillState.activeId) return;
+  if (['INPUT', 'TEXTAREA', 'SELECT'].includes((document.activeElement && document.activeElement.tagName) || '')) return;
+  if (e.code === 'Space' || e.key === 'Enter') { e.preventDefault(); recordSleightDrillAttempt(true); }
+  else if (e.key.toLowerCase() === 'f' || e.key === 'Backspace') { e.preventDefault(); recordSleightDrillAttempt(false); }
+});
+
 document.getElementById('sleight-filter-toggle').addEventListener('click', () => {
   document.getElementById('sleight-filters-drawer').classList.toggle('hidden');
 });
 
-function renderSleights() {
+let sleightOrderCache = null;
+let sleightScope = null;
+let sleightScopeUserSet = false;
+
+function renderSleights(opts) {
+  const keepOrder = Boolean(opts && opts.keepOrder === true);
   populateSleightFilters();
   document.getElementById('sleights-datalist').innerHTML = state.sleights.map(s => `<option value="${esc(s.name)}"></option>`).join('');
+
+  const activeSet = getRoutineSleightIds();
+  const activeCount = state.sleights.filter(s => activeSet.has(s.id)).length;
+  if (!sleightScopeUserSet) {
+    sleightScope = activeCount > 0 ? 'active' : 'all';
+  } else if (sleightScope === 'active' && activeCount === 0) {
+    sleightScope = 'all';
+  }
+
+  const scopeToggle = document.getElementById('sleight-scope-toggle');
+  if (scopeToggle) {
+    const actBtn = scopeToggle.querySelector('[data-sl-scope="active"]');
+    const allBtn = scopeToggle.querySelector('[data-sl-scope="all"]');
+    if (actBtn) {
+      actBtn.textContent = `Active (${activeCount})`;
+      actBtn.classList.toggle('active', sleightScope === 'active');
+      actBtn.disabled = activeCount === 0;
+    }
+    if (allBtn) {
+      allBtn.textContent = `All (${state.sleights.length})`;
+      allBtn.classList.toggle('active', sleightScope === 'all');
+    }
+  }
+
   const q = document.getElementById('sleight-search').value.trim().toLowerCase();
+  const cf = (document.getElementById('sleight-cat-filter') && document.getElementById('sleight-cat-filter').value) || 'ALL';
   const bf = document.getElementById('sleight-book-filter').value;
   const df = document.getElementById('sleight-diff-filter').value;
   const sort = document.getElementById('sleight-sort').value;
 
-  const activeFilters = [bf, df].filter(v => v !== 'ALL').length;
+  const activeFilters = [cf, bf, df].filter(v => v !== 'ALL').length;
   const badge = document.getElementById('sleight-filter-badge');
   badge.textContent = String(activeFilters);
   badge.classList.toggle('hidden', activeFilters === 0);
 
   const items = state.sleights.filter(s => {
+    if (sleightScope === 'active' && !activeSet.has(s.id)) return false;
     const book = sleightBook(s);
+    const cat = s.category || 'Custom';
+    if (cf !== 'ALL' && cat !== cf) return false;
     if (bf !== 'ALL' && book !== bf) return false;
     if (df !== 'ALL' && (s.difficulty || '') !== df) return false;
-    if (q && !`${s.name} ${s.category || ''} ${book} ${s.difficulty || ''} ${s.myNote || ''}`.toLowerCase().includes(q)) return false;
+    const bookNotes = (s.sources || []).map(x => x && x.note || '').join(' ');
+    if (q && !`${s.name} ${cat} ${book} ${s.difficulty || ''} ${bookNotes} ${s.myNote || ''}`.toLowerCase().includes(q)) return false;
     return true;
   });
 
-  if (sort === 'needs') items.sort((a, b) => (a.proficiency || 0) - (b.proficiency || 0) || a.name.localeCompare(b.name));
-  else if (sort === 'prof-desc') items.sort((a, b) => (b.proficiency || 0) - (a.proficiency || 0) || a.name.localeCompare(b.name));
-  else if (sort === 'diff') items.sort((a, b) => sleightDiffRank(a.difficulty) - sleightDiffRank(b.difficulty) || a.name.localeCompare(b.name));
-  else if (sort === 'book') items.sort((a, b) => sleightBook(a).localeCompare(sleightBook(b)) || a.name.localeCompare(b.name));
-  else if (sort === 'stale') items.sort((a, b) => (a.lastPracticed || '0000-00-00').localeCompare(b.lastPracticed || '0000-00-00') || a.name.localeCompare(b.name));
-  else items.sort((a, b) => a.name.localeCompare(b.name));
+  if (keepOrder && Array.isArray(sleightOrderCache)) {
+    const posMap = new Map(sleightOrderCache.map((id, idx) => [id, idx]));
+    items.sort((a, b) => (posMap.has(a.id) ? posMap.get(a.id) : -1) - (posMap.has(b.id) ? posMap.get(b.id) : -1));
+  } else {
+    if (sort === 'needs') items.sort((a, b) => (a.proficiency || 0) - (b.proficiency || 0) || a.name.localeCompare(b.name));
+    else if (sort === 'prof-desc') items.sort((a, b) => (b.proficiency || 0) - (a.proficiency || 0) || a.name.localeCompare(b.name));
+    else if (sort === 'diff') items.sort((a, b) => sleightDiffRank(a.difficulty) - sleightDiffRank(b.difficulty) || a.name.localeCompare(b.name));
+    else if (sort === 'book') items.sort((a, b) => sleightBook(a).localeCompare(sleightBook(b)) || a.name.localeCompare(b.name));
+    else if (sort === 'stale') items.sort((a, b) => (a.lastPracticed || '0000-00-00').localeCompare(b.lastPracticed || '0000-00-00') || a.name.localeCompare(b.name));
+    else items.sort((a, b) => a.name.localeCompare(b.name));
+    sleightOrderCache = items.map(s => s.id);
+  }
 
   document.getElementById('sleight-match-pill').textContent = String(items.length);
 
   const el = document.getElementById('sleights-list');
   el.innerHTML = '';
+  if (!items.length) {
+    el.innerHTML = `<div class="card"><p class="muted" style="margin:0;font-size:12px;">No sleights match your current filter.${sleightScope === 'active' ? ' Try switching to <strong>All</strong>.' : ''}</p></div>`;
+    return;
+  }
+
+  const queueIds = items.map(x => x.id);
   items.forEach(s => {
     const p = typeof s.proficiency === 'number' ? s.proficiency : 0;
     const pLabel = p > 0 ? `${p}/5 ${PROF_LABELS[p]}` : 'Unrated';
-    const usedIn = state.routines.filter(r => (r.effects || []).some(ef => (ef.beats || []).some(b => (b.move || '').toLowerCase() === s.name.toLowerCase()))).map(r => r.title);
+    const usedIn = state.routines.filter(r => (r.effects || []).some(ef => (ef.beats || []).some(b => (b.sleightId === s.id) || ((b.move || '').toLowerCase() === s.name.toLowerCase())))).map(r => r.title);
     const card = document.createElement('div');
-    card.className = 'card';
+    card.className = 'card compact';
     const src0 = (s.sources && s.sources[0]) || null;
     const bookName = s.book || (src0 && src0.book) || 'Unassigned';
     const pageStr = s.page || (src0 && src0.page) || '';
+    const showBook = bookName !== 'Unassigned' || Boolean(pageStr);
     const bookLabel = `${bookName}${pageStr ? ' • ' + pageStr : ''}`;
-    const catName = (s.category && s.category !== 'Referenced (Stub)') ? s.category : 'Unassigned';
+    const catName = (s.category && s.category !== 'Referenced (Stub)') ? s.category : 'Custom';
     const catCls = categoryTagClass(catName);
+    const bookNote = getSleightBookNote(s);
+    const invisCnt = getSleightInvisCount(s);
+    const coldTotal = (Number(s.coldHits) || 0) + (Number(s.coldMisses) || 0);
+
     card.innerHTML = `<div class="row-start">
-      <div>
+      <div class="grow">
         <h3 style="margin:0;font-size:14px;color:var(--text);">${esc(s.name)}</h3>
-        <div class="row wrap" style="margin-top:4px;gap:6px;">
+        <div class="row wrap" style="margin-top:4px;gap:5px;">
           <span class="pill ${catCls}">${esc(catName)}</span>
-          ${s.difficulty ? `<span class="pill">${esc(s.difficulty)}</span>` : ''}
-          <span class="muted" style="font-size:11px;">${esc(bookLabel)}</span>
+          ${invisCnt > 0 ? `<span class="pill ${invisCnt === 4 ? 'green' : ''}" title="Invisibility Check">${invisCnt}/4 Invis</span>` : ''}
+          ${showBook ? `<span class="muted" style="font-size:11px;">${esc(bookLabel)}</span>` : ''}
         </div>
       </div>
-      <div class="row shrink0">
-        <button data-edit-sl="${s.id}" class="text-btn">Edit</button>
-        <button data-sched-sl="${s.id}" class="icon-btn sm" title="Schedule">📅</button>
-        <span class="pill ${p > 0 ? 'lv' + p : ''}">${pLabel}</span>
-      </div>
+      <span class="pill shrink0 ${p > 0 ? 'lv' + p : ''}">${pLabel}</span>
     </div>
+    ${bookNote ? `<p class="sleight-book-note">${esc(bookNote)}</p>` : ''}
+    ${s.myNote ? `<button type="button" data-qnote="${s.id}" class="sleight-user-note" title="Tap to edit personal note"><span>✎ ${esc(s.myNote)}</span></button>` : ''}
     <div class="prof-row">${[1,2,3,4,5].map(l => `<button data-sr="${s.id}:${l}" class="prof-seg ${p > 0 && l <= p ? 'lv' + p : ''}" aria-label="Level ${l}: ${PROF_LABELS[l]}"></button>`).join('')}</div>
-    <div class="row wrap" style="justify-content:space-between;font-size:11px;">
-      <span class="muted">Last: <strong>${esc(s.lastPracticed || 'Never')}</strong>${(s.coldHits || s.coldMisses) ? ` • Cold: ${s.coldHits || 0}/${(s.coldHits || 0) + (s.coldMisses || 0)}` : ''}</span>
-      <div class="row" style="gap:4px;">
-        <button type="button" data-cold-hit="${s.id}" class="pill cold-ok" title="Log Cold Hit (first-try clean)">Hit ✓</button>
-        <button type="button" data-cold-miss="${s.id}" class="pill cold-miss" title="Log Flash / Miss">Flash ✕</button>
+    <div class="row-between wrap" style="font-size:11px;gap:6px;">
+      <div class="col" style="gap:2px;">
+        <span class="muted">Last: <strong>${esc(s.lastPracticed || 'Never')}</strong>${coldTotal ? ` • Cold: ${s.coldHits || 0}/${coldTotal}` : ''}${s.bestStreak ? ` • Best: ${s.bestStreak}` : ''}</span>
+        ${usedIn.length ? `<span class="green" style="font-size:10.5px;">In: ${usedIn.map(esc).join(', ')}</span>` : ''}
       </div>
-    </div>
-    ${usedIn.length ? `<div class="green" style="font-size:11px;">Linked to: ${usedIn.map(esc).join(', ')}</div>` : ''}
-    <div class="row divider-soft"><input id="snote-${s.id}" type="text" class="input grow" value="${esc(s.myNote || '')}" placeholder="My note..." /><button data-savenote="${s.id}" class="btn sm gold-outline">Save</button></div>`;
+      <div class="row shrink0" style="gap:4px;">
+        <button type="button" data-drill-sl="${s.id}" class="btn sm primary">Drill</button>
+        <button type="button" data-cold-hit="${s.id}" class="pill cold-ok" title="Log Cold Hit">✓</button>
+        <button type="button" data-cold-miss="${s.id}" class="pill cold-miss" title="Log Flash">✕</button>
+        <button type="button" data-sl-menu="${s.id}" class="more-btn" aria-label="Sleight actions" title="More actions">⋯</button>
+      </div>
+    </div>`;
     el.appendChild(card);
   });
-  el.querySelectorAll('[data-edit-sl]').forEach(b => b.addEventListener('click', () => { const s = state.sleights.find(x => x.id === b.dataset.editSl); if (s) openEditSleightModal(s); }));
+
+  el.querySelectorAll('[data-drill-sl]').forEach(b => b.addEventListener('click', () => openSleightDrill(b.dataset.drillSl, queueIds)));
+  el.querySelectorAll('[data-qnote]').forEach(b => b.addEventListener('click', () => {
+    const s = state.sleights.find(x => x.id === b.dataset.qnote);
+    if (s) openQuickSleightNoteModal(s);
+  }));
   el.querySelectorAll('[data-sr]').forEach(b => b.addEventListener('click', () => {
     const [id, l] = b.dataset.sr.split(':');
     const s = state.sleights.find(x => x.id === id);
     const v = Number(l);
-    if (s) { s.proficiency = s.proficiency === v ? 0 : v; saveState(); renderSleights(); }
-  }));
-  el.querySelectorAll('[data-savenote]').forEach(b => b.addEventListener('click', () => {
-    const s = state.sleights.find(x => x.id === b.dataset.savenote);
-    const inp = document.getElementById('snote-' + b.dataset.savenote);
-    if (s && inp) { s.myNote = inp.value.trim(); saveState(); showToast('Saved.'); }
+    if (s) { s.proficiency = s.proficiency === v ? 0 : v; saveState(); renderSleights({ keepOrder: true }); }
   }));
   el.querySelectorAll('[data-cold-hit]').forEach(b => b.addEventListener('click', () => logColdAttempt(b.dataset.coldHit, true)));
   el.querySelectorAll('[data-cold-miss]').forEach(b => b.addEventListener('click', () => logColdAttempt(b.dataset.coldMiss, false)));
-  el.querySelectorAll('[data-sched-sl]').forEach(b => b.addEventListener('click', () => { const s = state.sleights.find(x => x.id === b.dataset.schedSl); if (s) openScheduleModal('sleight', s.id, s.name); }));
+  el.querySelectorAll('[data-sl-menu]').forEach(b => b.addEventListener('click', ev => {
+    ev.stopPropagation();
+    const s = state.sleights.find(x => x.id === b.dataset.slMenu);
+    if (!s) return;
+    openActionMenu(b, [
+      { label: s.myNote ? 'Edit Personal Note' : '+ Add Personal Note', onClick: () => openQuickSleightNoteModal(s) },
+      { label: 'Schedule Practice', meta: 'Calendar', onClick: () => openScheduleModal('sleight', s.id, s.name) },
+      { label: 'Edit Sleight Details', onClick: () => openEditSleightModal(s) }
+    ]);
+  }));
 }
-['sleight-search','sleight-book-filter','sleight-diff-filter','sleight-sort'].forEach(id => document.getElementById(id).addEventListener(id === 'sleight-search' ? 'input' : 'change', renderSleights));
+
+document.querySelectorAll('[data-sl-scope]').forEach(b => b.addEventListener('click', () => {
+  sleightScope = b.dataset.slScope;
+  sleightScopeUserSet = true;
+  renderSleights();
+}));
+['sleight-search','sleight-cat-filter','sleight-book-filter','sleight-diff-filter','sleight-sort'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener(id === 'sleight-search' ? 'input' : 'change', renderSleights);
+});
 document.getElementById('add-sleight-btn').addEventListener('click', () => openEditSleightModal(null));
 
 // Presentation Studio
@@ -3095,9 +2861,7 @@ function openPresentationModal(existing = null) {
 }
 document.getElementById('add-pres-btn').addEventListener('click', () => openPresentationModal());
 
-// Theory & 27 Laws
-// 27 Laws removed in generic public-domain edition
-const DARWINS_27_LAWS = [];
+// Theory
 let theoryMode = 'principles', theoryBook = 'ALL';
 function populateTheoryBooks() {
   const sel = document.getElementById('theory-book-select');
@@ -3135,9 +2899,57 @@ document.getElementById('add-theory-btn').addEventListener('click', () => openTh
 
 // Practice Calendar & .ics Export
 let calYear = new Date().getFullYear(), calMonth = new Date().getMonth(), calSelected = todayISO();
+function formatCalDateHuman(iso) {
+  const d = new Date(iso + 'T00:00:00');
+  if (isNaN(d.getTime())) return iso;
+  const label = d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  return iso === todayISO() ? `${label} · Today` : label;
+}
+function calcPracticeStreak() {
+  const doneDates = new Set((state.practiceLog || []).filter(p => p.done && p.date).map(p => p.date));
+  if (!doneDates.size) return 0;
+  let streak = 0;
+  const cur = new Date(todayISO() + 'T00:00:00');
+  const toIso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  if (!doneDates.has(toIso(cur))) cur.setDate(cur.getDate() - 1);
+  while (doneDates.has(toIso(cur))) {
+    streak++;
+    cur.setDate(cur.getDate() - 1);
+  }
+  return streak;
+}
+function quickAddSession(itemType, itemId, label, durationMin = 15) {
+  state.practiceLog.push({
+    id: `p-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    date: calSelected,
+    itemType,
+    itemId: itemId || label,
+    label,
+    durationMin,
+    done: false,
+    note: ''
+  });
+  saveState();
+  renderCalendar();
+  showToast(`Added "${label}" to ${formatCalDateHuman(calSelected)}.`);
+}
+function jumpToSessionTarget(p) {
+  if (!p) return;
+  if (p.itemType === 'stack') { navigate('deck', 'drill'); return; }
+  if (p.itemType === 'routine') { navigate('repertoire', 'routines'); return; }
+  if (p.itemType === 'sleight') { jumpToSleightsFiltered('name', p.label || ''); return; }
+  if (p.itemType === 'effect') {
+    const q = document.getElementById('cat-search');
+    const bk = document.getElementById('cat-book');
+    if (bk) bk.value = 'ALL';
+    if (q) q.value = p.label || '';
+    navigate('repertoire', 'catalog');
+    renderCatalog();
+  }
+}
 function openScheduleModal(itemType = 'sleight', itemId = '', itemLabel = '') {
   openModal('Schedule Practice Session', `<form id="sc-form" class="col">
-    <input name="label" required class="input" value="${esc(itemLabel)}" placeholder="Sleight, effect, or routine name" />
+    <input name="label" required class="input" value="${esc(itemLabel)}" placeholder="Sleight, effect, routine, or stack drill" />
     <div class="grid-2-fixed">
       <div><label class="muted" style="font-size:10px;">Date</label><input name="date" type="date" required class="input" value="${calSelected}" /></div>
       <div><label class="muted" style="font-size:10px;">Minutes</label><input name="durationMin" type="number" min="5" max="180" class="input" value="15" /></div>
@@ -3146,6 +2958,7 @@ function openScheduleModal(itemType = 'sleight', itemId = '', itemLabel = '') {
       <option value="sleight" ${itemType === 'sleight' ? 'selected' : ''}>Sleight</option>
       <option value="effect" ${itemType === 'effect' ? 'selected' : ''}>Effect</option>
       <option value="routine" ${itemType === 'routine' ? 'selected' : ''}>Routine</option>
+      <option value="stack" ${itemType === 'stack' ? 'selected' : ''}>Stack Drill</option>
     </select>
     <input name="note" class="input" placeholder="Focus note (optional)" />
     <button type="submit" class="btn primary full">Add to Practice Calendar</button>
@@ -3153,7 +2966,7 @@ function openScheduleModal(itemType = 'sleight', itemId = '', itemLabel = '') {
   document.getElementById('sc-form').addEventListener('submit', e => {
     e.preventDefault();
     const fd = new FormData(e.target);
-    state.practiceLog.push({ id: makeId('p'), date: fd.get('date'), itemType: fd.get('itemType'), itemId: itemId || fd.get('label').trim(), label: fd.get('label').trim(), durationMin: Number(fd.get('durationMin')) || 15, done: false, note: fd.get('note').trim() });
+    state.practiceLog.push({ id: `p-${Date.now()}-${Math.floor(Math.random() * 1000)}`, date: fd.get('date'), itemType: fd.get('itemType'), itemId: itemId || fd.get('label').trim(), label: fd.get('label').trim(), durationMin: Number(fd.get('durationMin')) || 15, done: false, note: fd.get('note').trim() });
     calSelected = fd.get('date');
     saveState(); renderCalendar(); closeModal(); showToast('Scheduled!');
   });
@@ -3171,18 +2984,30 @@ function exportICS(p) {
 function renderCalendar() {
   const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   document.getElementById('cal-month-label').textContent = `${monthNames[calMonth]} ${calYear}`;
+  const todayBtn = document.getElementById('cal-today-btn');
+  const nowD = new Date();
+  if (todayBtn) {
+    todayBtn.classList.toggle('hidden', calYear === nowD.getFullYear() && calMonth === nowD.getMonth() && calSelected === todayISO());
+  }
+
   const calSum = document.getElementById('cal-summary-bar');
   if (calSum) {
     const todayP = state.practiceLog.filter(p => p.date === todayISO() && !p.done).length;
     const doneAll = state.practiceLog.filter(p => p.done).length;
-    const totalMin = state.practiceLog.filter(p => p.done).reduce((s, p) => s + (Number(p.durationMin) || 0), 0);
+    const streak = calcPracticeStreak();
+    const weekAgo = new Date(todayISO() + 'T00:00:00');
+    weekAgo.setDate(weekAgo.getDate() - 6);
+    const weekMin = state.practiceLog
+      .filter(p => p.done && p.date && new Date(p.date + 'T00:00:00') >= weekAgo)
+      .reduce((s, p) => s + (Number(p.durationMin) || 0), 0);
     calSum.innerHTML = `
-      <div class="kpi-card"><span class="kpi-lbl">Due Today</span><span class="kpi-val">${todayP}</span></div>
-      <div class="kpi-card"><span class="kpi-lbl">Planned</span><span class="kpi-val">${state.practiceLog.filter(p => !p.done).length}</span></div>
-      <div class="kpi-card"><span class="kpi-lbl">Completed</span><span class="kpi-val green">${doneAll}</span></div>
-      <div class="kpi-card"><span class="kpi-lbl">Logged Time</span><span class="kpi-val mono">${totalMin}m</span></div>
+      <div class="cal-stat"><span class="kpi-lbl">Due Today</span><span class="kpi-val ${todayP ? 'gold' : ''}">${todayP}</span></div>
+      <div class="cal-stat"><span class="kpi-lbl">Streak</span><span class="kpi-val ${streak ? 'green' : ''}">${streak}d</span></div>
+      <div class="cal-stat"><span class="kpi-lbl">7-Day Min</span><span class="kpi-val mono">${weekMin}m</span></div>
+      <div class="cal-stat"><span class="kpi-lbl">Completed</span><span class="kpi-val">${doneAll}</span></div>
     `;
   }
+
   const first = new Date(calYear, calMonth, 1).getDay();
   const days = new Date(calYear, calMonth + 1, 0).getDate();
   const grid = document.getElementById('cal-grid');
@@ -3198,22 +3023,50 @@ function renderCalendar() {
     btn.addEventListener('click', () => { calSelected = iso; renderCalendar(); });
     grid.appendChild(btn);
   }
+
   const dayItems = state.practiceLog.filter(p => p.date === calSelected);
-  document.getElementById('cal-selected-date-label').textContent = `Sessions for ${calSelected}`;
-  document.getElementById('cal-selected-count').textContent = String(dayItems.length);
+  document.getElementById('cal-selected-date-label').textContent = formatCalDateHuman(calSelected);
+  document.getElementById('cal-selected-count').textContent = `${dayItems.length} session${dayItems.length === 1 ? '' : 's'}`;
+
+  // 1-Tap Quick-Schedule Chips (dynamic bottleneck & routine)
+  const qa = document.getElementById('cal-quick-add');
+  if (qa) {
+    const usedIds = getRoutineSleightIds();
+    const topBottleneck = state.sleights
+      .filter(s => usedIds.has(s.id))
+      .sort((a, b) => (Number(a.proficiency) || 0) - (Number(b.proficiency) || 0))[0];
+    const firstRoutine = state.routines[0];
+    const chips = [
+      { type: 'stack', id: 'stack-drill', label: 'Stack Drill', mins: 10, txt: '+ 10m Stack Drill' },
+      topBottleneck
+        ? { type: 'sleight', id: topBottleneck.id, label: topBottleneck.name, mins: 15, txt: `+ 15m ${topBottleneck.name.slice(0, 22)}${topBottleneck.name.length > 22 ? '…' : ''}` }
+        : { type: 'sleight', id: 'sleight-drill', label: 'Sleight Practice', mins: 15, txt: '+ 15m Sleight Practice' },
+      firstRoutine
+        ? { type: 'routine', id: firstRoutine.id, label: firstRoutine.title, mins: 20, txt: `+ 20m ${firstRoutine.title.slice(0, 20)}${firstRoutine.title.length > 20 ? '…' : ''}` }
+        : { type: 'routine', id: 'routine-run', label: 'Routine Run-Through', mins: 20, txt: '+ 20m Routine Run' }
+    ];
+    qa.innerHTML = chips.map((c, idx) => `<button type="button" data-qadd="${idx}" class="quick-chip">${esc(c.txt)}</button>`).join('');
+    qa.querySelectorAll('[data-qadd]').forEach(b => b.addEventListener('click', () => {
+      const c = chips[Number(b.dataset.qadd)];
+      if (c) quickAddSession(c.type, c.id, c.label, c.mins);
+    }));
+  }
+
   const list = document.getElementById('cal-day-sessions');
-  list.innerHTML = dayItems.length ? dayItems.map(p => `<div class="card compact ${p.done ? 'green-edge' : ''}" style="flex-direction:row;align-items:center;justify-content:space-between;">
+  list.innerHTML = dayItems.length ? dayItems.map(p => `<div class="card compact ${p.done ? 'green-edge' : ''}" style="flex-direction:row;align-items:center;justify-content:space-between;gap:8px;">
     <div class="grow">
       <div class="row wrap"><strong style="font-size:14px;${p.done ? 'text-decoration:line-through;color:var(--ok);' : 'color:var(--text);'}">${esc(p.label)}</strong><span class="pill">${esc(p.itemType)} • ${p.durationMin}m</span></div>
       ${p.note ? `<p class="muted" style="margin:4px 0 0;font-size:12px;">${esc(p.note)}</p>` : ''}
     </div>
-    <div class="row shrink0">
+    <div class="row shrink0" style="gap:4px;">
+      <button data-pgo="${p.id}" class="btn sm" title="Open in app">Go ›</button>
       <button data-ics="${p.id}" class="btn sm accent">.ics</button>
-      <button data-pdone="${p.id}" class="btn sm ${p.done ? 'green-outline' : 'primary'}">${p.done ? 'Done ✓' : 'Mark Done'}</button>
+      <button data-pdone="${p.id}" class="btn sm ${p.done ? 'green-outline' : 'primary'}">${p.done ? 'Done ✓' : 'Done'}</button>
       <button data-pdel="${p.id}" class="text-btn danger">×</button>
     </div>
-  </div>`).join('') : '<div class="dim" style="font-size:12px;font-style:italic;">No sessions scheduled for this day.</div>';
+  </div>`).join('') : '<div class="dim" style="font-size:12px;font-style:italic;">No sessions scheduled — tap a quick chip above or + Schedule.</div>';
 
+  list.querySelectorAll('[data-pgo]').forEach(b => b.addEventListener('click', () => { const p = state.practiceLog.find(x => x.id === b.dataset.pgo); if (p) jumpToSessionTarget(p); }));
   list.querySelectorAll('[data-ics]').forEach(b => b.addEventListener('click', () => { const p = state.practiceLog.find(x => x.id === b.dataset.ics); if (p) exportICS(p); }));
   list.querySelectorAll('[data-pdel]').forEach(b => b.addEventListener('click', () => { state.practiceLog = state.practiceLog.filter(x => x.id !== b.dataset.pdel); saveState(); renderCalendar(); }));
   list.querySelectorAll('[data-pdone]').forEach(b => b.addEventListener('click', () => {
@@ -3225,9 +3078,37 @@ function renderCalendar() {
     }
     saveState(); renderCalendar(); showToast(p.done ? 'Logged!' : 'Marked incomplete.');
   }));
+
+  // Upcoming preview when selected day is empty
+  const upWrap = document.getElementById('cal-upcoming-wrap');
+  if (upWrap) {
+    const upcoming = state.practiceLog
+      .filter(p => !p.done && p.date > todayISO() && p.date !== calSelected)
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .slice(0, 3);
+    if (!dayItems.length && upcoming.length) {
+      upWrap.classList.remove('hidden');
+      upWrap.innerHTML = `<div class="section-label muted-lbl">Upcoming Planned</div>` + upcoming.map(p => `
+        <button type="button" data-jump-date="${esc(p.date)}" class="hub-list-row" style="width:100%;text-align:left;">
+          <div><strong>${esc(p.label)}</strong><div class="dim" style="font-size:10px;">${formatCalDateHuman(p.date)} • ${p.durationMin}m</div></div>
+          <span class="muted">›</span>
+        </button>
+      `).join('');
+      upWrap.querySelectorAll('[data-jump-date]').forEach(b => b.addEventListener('click', () => {
+        calSelected = b.dataset.jumpDate;
+        const dt = new Date(calSelected + 'T00:00:00');
+        calYear = dt.getFullYear(); calMonth = dt.getMonth();
+        renderCalendar();
+      }));
+    } else {
+      upWrap.classList.add('hidden');
+      upWrap.innerHTML = '';
+    }
+  }
 }
 document.getElementById('cal-prev-month').addEventListener('click', () => { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendar(); });
 document.getElementById('cal-next-month').addEventListener('click', () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendar(); });
+document.getElementById('cal-today-btn')?.addEventListener('click', () => { const n = new Date(); calYear = n.getFullYear(); calMonth = n.getMonth(); calSelected = todayISO(); renderCalendar(); });
 document.getElementById('cal-add-btn').addEventListener('click', () => openScheduleModal());
 
 
@@ -3281,8 +3162,311 @@ if (msBtn) msBtn.addEventListener('click', () => openManageStacksModal());
 const fssBtn = document.getElementById('faro-save-stack-btn');
 if (fssBtn) fssBtn.addEventListener('click', () => openManageStacksModal(faroDeck));
 
+
+// =========================================================
+// Aronson Lab — Interactive Memorized Deck Trainer
+// (Additive module; preserves all existing stack/faro tools)
+// =========================================================
+let _labInited = false;
+let sorterCard = null, sorterStartMs = 0, sorterScore = 0, sorterTotal = 0, sorterStreak = 0, sorterTimes = [];
+let epPacket = [], epTargetType = 'max';
+let cntTargetCard = null, cntPacketLen = 0;
+let reciteRev = false, reciteRevealed = new Set();
+
+function initAronsonLab() {
+  if (!_labInited) {
+    _labInited = true;
+    document.querySelectorAll('.lab-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.labTab;
+        document.querySelectorAll('.lab-tab-btn').forEach(b => b.classList.toggle('primary', b === btn));
+        ['sorter','groups','endpoints','counting','openindex','recite'].forEach(p => {
+          const el = document.getElementById('lab-panel-' + p);
+          if (el) el.classList.toggle('hidden', p !== target);
+        });
+        if (target === 'sorter') nextSorterCard();
+        if (target === 'groups') renderNonSeqGroups('val');
+        if (target === 'endpoints') newEndpointRound();
+        if (target === 'counting') newCountingRound();
+        if (target === 'openindex') renderOpenIndex();
+        if (target === 'recite') renderReciteGrid();
+      });
+    });
+
+    // Sorter controls
+    document.getElementById('sorter-mode').addEventListener('change', () => {
+      const m = document.getElementById('sorter-mode').value;
+      document.getElementById('sorter-split-wrap').classList.toggle('hidden', m !== 'halfsplit');
+      resetSorter();
+    });
+    document.getElementById('sorter-split-n').addEventListener('change', resetSorter);
+    document.getElementById('sorter-restart').addEventListener('click', resetSorter);
+    document.getElementById('sorter-bin-a').addEventListener('click', () => answerSorter('A'));
+    document.getElementById('sorter-bin-b').addEventListener('click', () => answerSorter('B'));
+    document.addEventListener('keydown', e => {
+      const labEl = document.getElementById('stack-mode-lab');
+      const spEl = document.getElementById('lab-panel-sorter');
+      if (!labEl || labEl.classList.contains('hidden') || !spEl || spEl.classList.contains('hidden')) return;
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+      if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') answerSorter('A');
+      if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') answerSorter('B');
+    });
+
+    // Groups controls
+    document.getElementById('groups-by-val').addEventListener('click', () => {
+      document.getElementById('groups-by-val').classList.add('primary');
+      document.getElementById('groups-by-suit').classList.remove('primary');
+      renderNonSeqGroups('val');
+    });
+    document.getElementById('groups-by-suit').addEventListener('click', () => {
+      document.getElementById('groups-by-suit').classList.add('primary');
+      document.getElementById('groups-by-val').classList.remove('primary');
+      renderNonSeqGroups('suit');
+    });
+
+    // Endpoints controls
+    document.getElementById('ep-new-btn').addEventListener('click', newEndpointRound);
+    document.getElementById('ep-target-type').addEventListener('change', newEndpointRound);
+    document.getElementById('ep-size').addEventListener('change', newEndpointRound);
+
+    // Counting controls
+    document.getElementById('cnt-new-btn').addEventListener('click', newCountingRound);
+    document.getElementById('cnt-check-btn').addEventListener('click', checkCountingGuess);
+    document.getElementById('cnt-reveal-btn').addEventListener('click', () => {
+      document.getElementById('cnt-feedback').innerHTML = `Packet has <strong>${cntPacketLen} cards</strong> → #${cntPacketLen} = ${renderBikeChip(cntTargetCard)}`;
+    });
+    document.getElementById('cnt-guess').addEventListener('keydown', e => { if (e.key === 'Enter') checkCountingGuess(); });
+
+    // Open Index controls
+    document.getElementById('oi-target').addEventListener('change', updateOpenIndexOutput);
+    document.getElementById('oi-glimpse').addEventListener('change', updateOpenIndexOutput);
+    document.getElementById('oi-random-btn').addEventListener('click', () => {
+      const sel = document.getElementById('oi-target');
+      sel.value = ACTIVE_STACK[Math.floor(Math.random() * 52)];
+      simulateOpenIndexCut();
+    });
+    document.getElementById('oi-cut-btn').addEventListener('click', simulateOpenIndexCut);
+
+    // Recite controls
+    document.getElementById('recite-fwd-btn').addEventListener('click', () => {
+      reciteRev = false; reciteRevealed.clear();
+      document.getElementById('recite-fwd-btn').classList.add('primary');
+      document.getElementById('recite-rev-btn').classList.remove('primary');
+      renderReciteGrid();
+    });
+    document.getElementById('recite-rev-btn').addEventListener('click', () => {
+      reciteRev = true; reciteRevealed.clear();
+      document.getElementById('recite-rev-btn').classList.add('primary');
+      document.getElementById('recite-fwd-btn').classList.remove('primary');
+      renderReciteGrid();
+    });
+    document.getElementById('recite-hide-btn').addEventListener('click', () => { reciteRevealed.clear(); renderReciteGrid(); });
+    document.getElementById('recite-show-btn').addEventListener('click', () => {
+      for (let i = 1; i <= 52; i++) reciteRevealed.add(i);
+      renderReciteGrid();
+    });
+  }
+  nextSorterCard();
+  renderOpenIndex();
+}
+
+// --- 1. Speed Sorter ---
+function resetSorter() {
+  sorterScore = 0; sorterTotal = 0; sorterStreak = 0; sorterTimes = [];
+  document.getElementById('sorter-score').textContent = '0/0';
+  document.getElementById('sorter-streak').textContent = '0';
+  document.getElementById('sorter-avg').textContent = '—';
+  document.getElementById('sorter-feedback').textContent = '';
+  const m = document.getElementById('sorter-mode').value;
+  const splitN = Math.max(5, Math.min(47, parseInt(document.getElementById('sorter-split-n').value, 10) || 23));
+  if (m === 'lowhigh') {
+    document.getElementById('sorter-bin-a-lbl').textContent = 'Low (1–26)';
+    document.getElementById('sorter-bin-b-lbl').textContent = 'High (27–52)';
+  } else if (m === 'oddeven') {
+    document.getElementById('sorter-bin-a-lbl').textContent = 'Odd Stack #';
+    document.getElementById('sorter-bin-b-lbl').textContent = 'Even Stack #';
+  } else {
+    document.getElementById('sorter-bin-a-lbl').textContent = `≤ ${splitN}`;
+    document.getElementById('sorter-bin-b-lbl').textContent = `≥ ${splitN + 1}`;
+  }
+  nextSorterCard();
+}
+function nextSorterCard() {
+  const idx = Math.floor(Math.random() * 52);
+  sorterCard = { code: ACTIVE_STACK[idx], pos: idx + 1 };
+  sorterStartMs = performance.now();
+  const frame = document.getElementById('sorter-card-frame');
+  if (frame) { frame.className = 'drill-frame face'; frame.innerHTML = renderLargeBikeCard(sorterCard.code); }
+}
+function answerSorter(bin) {
+  if (!sorterCard) return;
+  const elapsed = (performance.now() - sorterStartMs) / 1000;
+  const m = document.getElementById('sorter-mode').value;
+  const splitN = Math.max(5, Math.min(47, parseInt(document.getElementById('sorter-split-n').value, 10) || 23));
+  let expected = 'A';
+  if (m === 'lowhigh') expected = sorterCard.pos <= 26 ? 'A' : 'B';
+  else if (m === 'oddeven') expected = sorterCard.pos % 2 === 1 ? 'A' : 'B';
+  else expected = sorterCard.pos <= splitN ? 'A' : 'B';
+  const ok = bin === expected;
+  sorterTotal++;
+  if (ok) { sorterScore++; sorterStreak++; sorterTimes.push(elapsed); } else { sorterStreak = 0; }
+  document.getElementById('sorter-score').textContent = `${sorterScore}/${sorterTotal}`;
+  document.getElementById('sorter-streak').textContent = String(sorterStreak);
+  if (sorterTimes.length) {
+    const avg = sorterTimes.reduce((a, b) => a + b, 0) / sorterTimes.length;
+    document.getElementById('sorter-avg').textContent = avg.toFixed(2) + 's';
+  }
+  const sp = document.getElementById('sorter-speed-pill');
+  const cls = !ok ? 'slow' : elapsed <= 1.8 ? 'instant' : elapsed <= 3.5 ? 'warn' : 'slow';
+  sp.className = 'speed-badge ' + cls;
+  sp.textContent = ok ? `${elapsed.toFixed(2)}s • ${elapsed <= 1.8 ? 'Instant!' : 'Good'}` : `Missed (${elapsed.toFixed(2)}s)`;
+  document.getElementById('sorter-feedback').innerHTML = `${ok ? '✓' : '✕'} ${renderBikeChip(sorterCard.code)} is <strong>#${sorterCard.pos}</strong>`;
+  nextSorterCard();
+}
+
+// --- 2. Non-Sequential Study ---
+function renderNonSeqGroups(mode) {
+  const el = document.getElementById('groups-grid');
+  if (!el) return;
+  if (mode === 'val') {
+    el.innerHTML = RANKS_ASC.map(r => {
+      const items = ACTIVE_STACK.map((c, i) => ({ c, pos: i + 1 })).filter(x => x.c.slice(0, -1) === r);
+      const locked = items.filter(x => state.lockedCards[x.c] === 'locked').length;
+      return `<div class="subcard">
+        <div class="row-between"><strong>All ${r}s</strong><span class="pill ${locked === 4 ? 'green' : ''}">${locked}/4 locked</span></div>
+        <div class="row wrap" style="gap:6px;">
+          ${items.map(x => `<span class="seq-step">${renderBikeChip(x.c)} <strong class="mono">#${x.pos}</strong></span>`).join('')}
+        </div>
+      </div>`;
+    }).join('');
+  } else {
+    const names = { S: '♠ Spades', D: '♦ Diamonds', C: '♣ Clubs', H: '♥ Hearts' };
+    el.innerHTML = ['S','D','C','H'].map(suit => {
+      const items = ACTIVE_STACK.map((c, i) => ({ c, pos: i + 1 })).filter(x => x.c.endsWith(suit));
+      const locked = items.filter(x => state.lockedCards[x.c] === 'locked').length;
+      return `<div class="subcard">
+        <div class="row-between"><strong>${names[suit]}</strong><span class="pill ${locked === 13 ? 'green' : ''}">${locked}/13 locked</span></div>
+        <div class="row wrap" style="gap:6px;">
+          ${items.map(x => `<span class="seq-step">${renderBikeChip(x.c)} <strong class="mono">#${x.pos}</strong></span>`).join('')}
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
+
+// --- 3. Endpoints Principle Trainer ---
+function newEndpointRound() {
+  const size = parseInt(document.getElementById('ep-size').value, 10) || 5;
+  epTargetType = document.getElementById('ep-target-type').value;
+  const idxs = new Set();
+  while (idxs.size < size) idxs.add(Math.floor(Math.random() * 52));
+  epPacket = [...idxs].map(i => ({ code: ACTIVE_STACK[i], pos: i + 1 }));
+  const row = document.getElementById('ep-cards-row');
+  row.innerHTML = epPacket.map((x, idx) => `<button type="button" data-ep-idx="${idx}" class="endpoint-card-btn">${renderBikeChip(x.code, 'lg')}</button>`).join('');
+  document.getElementById('ep-result').classList.add('hidden');
+  row.querySelectorAll('[data-ep-idx]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const picked = epPacket[Number(btn.dataset.epIdx)];
+      const winner = epPacket.reduce((best, cur) => epTargetType === 'max' ? (cur.pos > best.pos ? cur : best) : (cur.pos < best.pos ? cur : best));
+      const ok = picked.pos === winner.pos;
+      row.querySelectorAll('[data-ep-idx]').forEach(b => {
+        const it = epPacket[Number(b.dataset.epIdx)];
+        if (it.pos === winner.pos) b.classList.add('selected');
+        else if (it.pos === picked.pos && !ok) b.classList.add('wrong');
+      });
+      const res = document.getElementById('ep-result');
+      res.classList.remove('hidden');
+      const sorted = [...epPacket].sort((a, b) => a.pos - b.pos).map(x => `${renderBikeChip(x.code)} <span class="mono">#${x.pos}</span>`).join(' → ');
+      res.innerHTML = `<div class="${ok ? 'green' : 'red'}" style="font-weight:700;margin-bottom:6px;">${ok ? '✓ Exact Endpoint!' : `✕ That was #${picked.pos}. ${epTargetType === 'max' ? 'Highest' : 'Lowest'} is #${winner.pos}`}</div><div class="muted" style="font-size:11px;">Order: ${sorted}</div>`;
+    });
+  });
+}
+
+// --- 4. Counting Principle Simulator ---
+function newCountingRound() {
+  cntPacketLen = 7 + Math.floor(Math.random() * 12);
+  cntTargetCard = ACTIVE_STACK[cntPacketLen - 1];
+  const pkt = ACTIVE_STACK.slice(0, cntPacketLen);
+  for (let i = pkt.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pkt[i], pkt[j]] = [pkt[j], pkt[i]]; }
+  document.getElementById('cnt-spread').innerHTML = pkt.map(c => renderBikeChip(c)).join('');
+  document.getElementById('cnt-guess').value = '';
+  document.getElementById('cnt-feedback').textContent = 'Count the cards above silently, then name the cut-to card.';
+}
+function checkCountingGuess() {
+  const g = normCard(document.getElementById('cnt-guess').value);
+  if (!g) return;
+  const ok = g === cntTargetCard;
+  document.getElementById('cnt-feedback').innerHTML = ok
+    ? `<span class="green" style="font-weight:700;">✓ Nailed it!</span> (${cntPacketLen} cards → ${renderBikeChip(cntTargetCard)})`
+    : `<span class="red" style="font-weight:700;">✕ Not quite.</span> Packet has <strong>${cntPacketLen} cards</strong> → #${cntPacketLen} = ${renderBikeChip(cntTargetCard)}`;
+}
+
+// --- 5. Open Index Simulator ---
+function renderOpenIndex() {
+  const tSel = document.getElementById('oi-target');
+  const gSel = document.getElementById('oi-glimpse');
+  if (!tSel || !gSel) return;
+  const curT = tSel.value || ACTIVE_STACK[17];
+  const curG = gSel.value || ACTIVE_STACK[14];
+  const opts = ACTIVE_STACK.map((c, i) => `<option value="${c}">${c} (#${i + 1})</option>`).join('');
+  tSel.innerHTML = opts;
+  gSel.innerHTML = opts;
+  tSel.value = ACTIVE_STACK.includes(curT) ? curT : ACTIVE_STACK[0];
+  gSel.value = ACTIVE_STACK.includes(curG) ? curG : ACTIVE_STACK[0];
+  updateOpenIndexOutput();
+}
+function simulateOpenIndexCut() {
+  const t = document.getElementById('oi-target').value;
+  const tPos = ACTIVE_STACK.indexOf(t) + 1;
+  const err = Math.floor(Math.random() * 13) - 6;
+  const gIdx = (tPos - 1 + err + 52) % 52;
+  document.getElementById('oi-glimpse').value = ACTIVE_STACK[gIdx];
+  updateOpenIndexOutput();
+}
+function updateOpenIndexOutput() {
+  const t = document.getElementById('oi-target').value;
+  const g = document.getElementById('oi-glimpse').value;
+  const tPos = ACTIVE_STACK.indexOf(t) + 1;
+  const gPos = ACTIVE_STACK.indexOf(g) + 1;
+  const diff = (tPos - gPos + 52) % 52;
+  const fromTop = diff === 0 ? 52 : diff;
+  const out = document.getElementById('oi-output');
+  let action = '';
+  if (diff === 0) action = 'Exact hit! Target is the glimpsed bottom card.';
+  else if (fromTop === 1) action = 'Already on top (position #1)! Ready to palm or force.';
+  else if (fromTop <= 26) action = `Target is <strong>${fromTop} from the TOP</strong>. Transfer ${fromTop - 1} card${fromTop - 1 === 1 ? '' : 's'} from top to bottom (or pinky count).`;
+  else action = `Target is <strong>${52 - fromTop + 1} from the BOTTOM</strong>. Bring ${52 - fromTop + 1} cards from bottom to top (double undercut) to put it on top.`;
+  out.innerHTML = `<div class="row wrap" style="margin-bottom:6px;">
+    <span class="seq-step">Target: ${renderBikeChip(t)} <strong>#${tPos}</strong></span>
+    <span class="seq-step">Glimpsed Bottom: ${renderBikeChip(g)} <strong>#${gPos}</strong></span>
+  </div><div>${action}</div>`;
+}
+
+// --- 6. Moments to Remember (Recitation Grid) ---
+function renderReciteGrid() {
+  const el = document.getElementById('recite-grid');
+  if (!el) return;
+  const order = Array.from({ length: 52 }, (_, i) => reciteRev ? 52 - i : i + 1);
+  el.innerHTML = order.map(pos => {
+    const code = ACTIVE_STACK[pos - 1];
+    const shown = reciteRevealed.has(pos);
+    return `<div data-recite-pos="${pos}" class="recite-card ${shown ? 'revealed' : ''}">
+      <span class="mono muted" style="font-size:10px;">#${pos}</span>
+      <span style="font-size:13px;font-weight:700;">${shown ? renderBikeChip(code) : '•••'}</span>
+    </div>`;
+  }).join('');
+  el.querySelectorAll('[data-recite-pos]').forEach(card => {
+    card.addEventListener('click', () => {
+      const p = Number(card.dataset.recitePos);
+      if (reciteRevealed.has(p)) reciteRevealed.delete(p); else reciteRevealed.add(p);
+      renderReciteGrid();
+    });
+  });
+}
+
 async function initApp() {
   initTheme();
+  await loadSeedCatalog();
   state = loadState();
   applyActiveStack();
   updateProgressUI();
