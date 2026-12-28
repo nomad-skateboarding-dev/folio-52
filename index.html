@@ -5,126 +5,109 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Folio 52</title>
   <meta name="theme-color" content="#0c0c0e" />
-  <link rel="stylesheet" href="styles.css" />
-
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
 <div class="app-shell">
 
-  <!-- Desktop Sidebar -->
-  <aside class="sidebar">
-    <div class="sidebar-head">
-      <div class="logo-badge">♠</div>
-      <div>
-        <h1 class="brand-title">Folio 52</h1>
-        <p class="brand-sub">Offline Cardician Workbench</p>
+  <!-- Unified Sticky Top Header (Mobile brand + Desktop Top Nav + Settings) -->
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div class="header-left grow">
+        <div class="logo-badge sm">♠</div>
+        <div class="grow">
+          <h1 class="brand-title truncate">Folio 52</h1>
+          <p id="mobile-header-subtitle" class="brand-sub truncate" style="color:var(--pillar-accent, var(--accent));font-weight:600;">Deck • Overview</p>
+        </div>
       </div>
-    </div>
 
-    <nav class="sidebar-nav">
-      <button data-group="deck" class="group-btn">
-        <span>🂡 &nbsp;Deck</span>
-        <span class="sublabel">Stack • Faro</span>
-      </button>
-      <button data-group="repertoire" class="group-btn">
-        <span>📋 &nbsp;Repertoire</span>
-        <span class="sublabel">Routines • Cat</span>
-      </button>
-      <button data-group="craft" class="group-btn">
-        <span>🧠 &nbsp;Craft</span>
-        <span class="sublabel">Script • Theory</span>
-      </button>
-      <div class="nav-sep">
-        <button data-group="calendar" class="group-btn">
-          <span>📅 &nbsp;Practice Calendar</span>
-          <span id="sidebar-today-pill" class="pill gold">0</span>
+      <nav class="top-nav" aria-label="Primary Navigation">
+        <button type="button" data-group="deck" class="top-nav-btn nav-item">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="3" width="12" height="17" rx="2"/><path d="M8 7h10a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H10"/></svg>
+          <span>Deck</span>
+        </button>
+        <button type="button" data-group="repertoire" class="top-nav-btn nav-item">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+          <span>Repertoire</span>
+        </button>
+        <button type="button" data-group="craft" class="top-nav-btn nav-item">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Craft</span>
+        </button>
+        <button type="button" data-group="calendar" class="top-nav-btn nav-item">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Calendar</span>
+          <span id="sidebar-today-pill" class="nav-badge hidden">0</span>
+        </button>
+      </nav>
+
+      <div class="header-right">
+        <button id="mobile-locked-pill" type="button" class="pill gold mono" title="Start Stack Drill" style="cursor:pointer;">0/52</button>
+        <button id="open-settings-btn" type="button" class="icon-btn" aria-label="Settings & Backup" title="Settings & Backup">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .66.39 1.26 1 1.51.18.08.38.12.58.12H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
       </div>
-    </nav>
-
-    <div class="sidebar-foot">
-      <div class="row-between">
-        <span>Stack Mastery</span>
-        <strong id="sidebar-locked-count" class="gold">0/52</strong>
-      </div>
-      <div class="progress-track">
-        <div id="sidebar-locked-bar" class="progress-fill" style="width:0%"></div>
-      </div>
-      <div class="theme-toggle" role="group" aria-label="Theme">
-        <button type="button" data-theme-set="light" class="theme-btn">Light</button>
-        <button type="button" data-theme-set="dark" class="theme-btn">Dark</button>
-        <button type="button" data-theme-set="system" class="theme-btn">System</button>
-      </div>
-      <div class="row" style="padding-top:4px;">
-        <button id="export-backup-btn" class="btn sm grow">Backup JSON</button>
-        <button id="export-catalog-btn" class="btn sm grow">Export Catalog</button>
-        <button id="import-backup-btn" class="btn sm grow accent">Restore</button>
-      </div>
-      <div id="sidebar-catalog-count" class="dim" style="font-size:10px;text-align:center;">19 Effects • 2 Books</div>
-    </div>
-  </aside>
-
-  <!-- Mobile Top Header -->
-  <header class="mobile-header">
-    <div class="header-left grow">
-      <button id="mobile-menu-open" class="icon-btn" aria-label="Open menu">☰</button>
-      <div class="grow">
-        <h1 class="brand-title truncate">Folio 52</h1>
-        <p id="mobile-header-subtitle" class="brand-sub truncate" style="color:var(--pillar-accent, var(--accent));font-weight:600;">Deck • Overview</p>
-      </div>
-    </div>
-    <div class="header-right">
-      <button id="mob-calendar-btn" class="icon-btn" title="Practice Calendar"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button>
-      <button id="mob-backup-btn" class="icon-btn" title="Export Backup">↓</button>
-      <span id="mobile-locked-pill" class="pill gold">0/52</span>
     </div>
   </header>
 
-    <!-- Mobile Slide-Out Drawer -->
-  <div id="mobile-drawer-backdrop" class="drawer-backdrop hidden"></div>
-  <aside id="mobile-drawer" class="drawer">
-    <div class="sidebar-head row-between">
-      <div class="row">
-        <div class="logo-badge sm">♠</div>
-        <div>
-          <div class="brand-title">Folio 52</div>
-          <div class="brand-sub">Pass 6 • Offline</div>
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="bottom-nav" aria-label="Primary Mobile Navigation">
+    <button type="button" data-group="deck" class="bottom-nav-btn nav-item">
+      <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="3" width="12" height="17" rx="2"/><path d="M8 7h10a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H10"/></svg>
+      <span>Deck</span>
+    </button>
+    <button type="button" data-group="repertoire" class="bottom-nav-btn nav-item">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+      <span>Repertoire</span>
+    </button>
+    <button type="button" data-group="craft" class="bottom-nav-btn nav-item">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span>Craft</span>
+    </button>
+    <button type="button" data-group="calendar" class="bottom-nav-btn nav-item">
+      <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Calendar</span>
+      <span id="bottom-today-pill" class="nav-badge hidden">0</span>
+    </button>
+  </nav>
+
+  <!-- Settings & Data Modal -->
+  <div id="settings-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Settings and Backup">
+    <div class="modal-card" style="max-width:400px;">
+      <div class="modal-head">
+        <h3>Settings &amp; Data</h3>
+        <button id="settings-close" type="button" class="icon-btn sm" aria-label="Close settings">✕</button>
+      </div>
+      <div class="col" style="gap:14px;">
+        <div class="subcard">
+          <div class="row-between" style="font-size:12px;">
+            <span class="muted">Stack Mastery</span>
+            <strong id="sidebar-locked-count" class="gold mono">0/52</strong>
+          </div>
+          <div class="progress-track">
+            <div id="sidebar-locked-bar" class="progress-fill" style="width:0%"></div>
+          </div>
+          <div id="sidebar-catalog-count" class="dim" style="font-size:11px;">19 Effects • 2 Books</div>
+        </div>
+        <div class="col">
+          <div class="section-label muted-lbl">Appearance</div>
+          <div class="theme-toggle" role="group" aria-label="Theme">
+            <button type="button" data-theme-set="light" class="theme-btn">Light</button>
+            <button type="button" data-theme-set="dark" class="theme-btn">Dark</button>
+            <button type="button" data-theme-set="system" class="theme-btn">System</button>
+          </div>
+        </div>
+        <div class="col">
+          <div class="section-label muted-lbl">Backup &amp; Restore</div>
+          <div class="row wrap">
+            <button id="export-backup-btn" type="button" class="btn grow">Backup JSON</button>
+            <button id="import-backup-btn" type="button" class="btn primary grow">Restore JSON</button>
+          </div>
+          <button id="export-catalog-btn" type="button" class="btn full">Export Clean Catalog JSON</button>
         </div>
       </div>
-      <button id="mobile-menu-close" class="icon-btn sm" aria-label="Close menu">✕</button>
     </div>
-    <nav class="sidebar-nav">
-      <button type="button" data-group="deck" class="drawer-pillar-card group-btn">
-        <div class="drawer-pillar-title"><span style="color:var(--pillar-deck);">Deck</span><span id="dr-stat-deck-pill" class="pill mono">0/52</span></div>
-        <div id="dr-stat-deck" class="drawer-pillar-stat">Aronson • 5 Principles • Chart • Drill • Faro</div>
-      </button>
-      <button type="button" data-group="repertoire" class="drawer-pillar-card group-btn">
-        <div class="drawer-pillar-title"><span style="color:var(--pillar-repertoire);">Repertoire</span><span id="dr-stat-rep-pill" class="pill mono">0</span></div>
-        <div id="dr-stat-rep" class="drawer-pillar-stat">Routines • Catalog • Sleights</div>
-      </button>
-      <button type="button" data-group="craft" class="drawer-pillar-card group-btn">
-        <div class="drawer-pillar-title"><span style="color:var(--pillar-craft);">Craft</span><span id="dr-stat-craft-pill" class="pill mono">0</span></div>
-        <div id="dr-stat-craft" class="drawer-pillar-stat">Presentation • Theory</div>
-      </button>
-      <div class="nav-sep">
-        <button type="button" data-group="calendar" class="drawer-pillar-card group-btn">
-          <div class="drawer-pillar-title"><span style="color:var(--pillar-calendar);">Practice Calendar</span><span id="dr-stat-cal-pill" class="pill mono">0</span></div>
-          <div id="dr-stat-cal" class="drawer-pillar-stat">Schedule • Log • .ics Export</div>
-        </button>
-      </div>
-</nav>
-    <div class="sidebar-foot">
-      <div class="theme-toggle" role="group" aria-label="Theme">
-        <button type="button" data-theme-set="light" class="theme-btn">Light</button>
-        <button type="button" data-theme-set="dark" class="theme-btn">Dark</button>
-        <button type="button" data-theme-set="system" class="theme-btn">System</button>
-      </div>
-      <div class="row">
-        <button id="mob-drawer-backup" class="btn grow">Backup JSON</button>
-        <button id="mob-drawer-restore" class="btn accent grow">Restore</button>
-      </div>
-    </div>
-  </aside>
+  </div>
 
   <!-- Main Workspace -->
   <main class="main-area">
@@ -143,25 +126,24 @@
     <!-- DECK: STACK -->
     <section id="tab-stack" class="view-panel">
       <div class="section-head">
-        <div>
-          <div class="row wrap" style="gap:8px;">
-            <h2 id="active-stack-heading" style="margin:0;">Simon Aronson Stack</h2>
-            <select id="active-stack-select" class="select" style="width:auto;"></select>
-            <button id="manage-stacks-btn" type="button" class="btn sm">+ Stack</button>
-          </div>
-          <p>Tap card body for Stay Stack mirror pair (<span class="mono">p ↔ 53−p</span>). Tap <strong>✓</strong> to lock in or <strong>✎</strong> for peg notes.</p>
+        <div class="row wrap" style="gap:8px;">
+          <h2 id="active-stack-heading" style="margin:0;">Simon Aronson Stack</h2>
+          <select id="active-stack-select" class="select" style="width:auto;"></select>
+          <button id="manage-stacks-btn" type="button" class="btn sm">+ Stack</button>
         </div>
       </div>
 
       <div id="stack-mode-chart" class="col">
+        <p id="stack-chart-help" class="muted" style="margin:0;font-size:12px;">Tap <strong>✓</strong> to lock in or <strong>✎</strong> for peg notes.</p>
         <div class="card compact">
-          <div class="row wrap">
-            <input id="stack-search" type="text" class="input grow" placeholder="Search card, pos, or peg note..." />
-            <div class="row">
+          <div class="col" style="gap:8px;">
+            <input id="stack-search" type="text" class="input" placeholder="Search card, pos, or peg note..." />
+            <div class="row wrap">
               <button data-stack-split="full" class="btn sm stack-split-btn">1–52</button>
               <button data-stack-split="halves" class="btn sm stack-split-btn">26/26</button>
               <button data-stack-split="quarters" class="btn sm stack-split-btn">13×4</button>
               <button id="toggle-pegs-btn" type="button" class="btn sm">Hide Pegs</button>
+              <button id="peg-key-btn" type="button" class="btn sm">Peg Key</button>
               <button id="clear-mirror-btn" class="btn sm gold-outline hidden">Clear Mirror</button>
             </div>
           </div>
@@ -197,10 +179,12 @@
               <option value="h1">Half 1 (1–26)</option><option value="h2">Half 2 (27–52)</option>
               <option value="q1">Q1 (1–13)</option><option value="q2">Q2 (14–26)</option>
               <option value="q3">Q3 (27–39)</option><option value="q4">Q4 (40–52)</option>
+              <option value="aces">Aces Only (A)</option>
+              <option value="courts">Court Cards (J/Q/K)</option>
             </select>
           </div>
           <div id="drill-card-frame" class="drill-frame face"></div>
-          <div id="drill-hint-text" class="gold" style="font-size:12px;min-height:16px;"></div>
+          <div class="row" style="justify-content:center;gap:8px;"><div id="drill-hint-text" class="gold" style="font-size:12px;min-height:16px;"></div><span id="drill-speed-badge" class="speed-badge hidden">0.0s</span></div>
           <div id="drill-answer-area" class="col" style="width:100%;max-width:320px;">
             <input id="drill-input" type="text" class="input center" placeholder="Enter position (1–52)" />
             <div class="row">
@@ -217,6 +201,151 @@
               <button id="drill-next" class="btn sm" style="background:var(--accent);color:var(--accent-ink);font-weight:700;">Next →</button>
             </div>
           </div>
+        </div>
+      </div>
+
+      
+      <div id="stack-mode-lab" class="col hidden">
+        <div class="section-head">
+          <div>
+            <h3 style="margin:0;font-size:17px;">Aronson Lab — Memorized Deck in Action</h3>
+            <p>Interactive drills inspired by <em>Memories Are Made of This</em>: break sequential crutches, train instant recall, and practice real principles.</p>
+          </div>
+          <div class="aronson-tabs">
+            <button type="button" data-lab-tab="sorter" class="btn sm primary lab-tab-btn">Speed Sorter</button>
+            <button type="button" data-lab-tab="groups" class="btn sm lab-tab-btn">Non-Seq Study</button>
+            <button type="button" data-lab-tab="endpoints" class="btn sm lab-tab-btn">Endpoints</button>
+            <button type="button" data-lab-tab="counting" class="btn sm lab-tab-btn">Counting</button>
+            <button type="button" data-lab-tab="openindex" class="btn sm lab-tab-btn">Open Index</button>
+            <button type="button" data-lab-tab="recite" class="btn sm lab-tab-btn">Moments</button>
+          </div>
+        </div>
+
+        <!-- 1. Speed Sorter (Low/High, Odd/Even, Floating Split by Stack #) -->
+        <div id="lab-panel-sorter" class="card" style="align-items:center;text-align:center;">
+          <div class="row wrap" style="justify-content:center;">
+            <select id="sorter-mode" class="select" style="width:auto;">
+              <option value="lowhigh">Low (1–26) vs High (27–52)</option>
+              <option value="oddeven">Odd Stack # vs Even Stack #</option>
+              <option value="halfsplit">Floating Split (Custom Key)</option>
+            </select>
+            <span id="sorter-split-wrap" class="row hidden" style="font-size:12px;">
+              <span>Split ≤</span>
+              <input id="sorter-split-n" type="number" min="5" max="47" value="23" class="input num-sm" />
+            </span>
+            <button type="button" id="sorter-restart" class="btn sm gold-outline">Restart</button>
+          </div>
+          <div class="grid-3" style="width:100%;max-width:420px;">
+            <div class="stat-box"><div class="stat-lbl">Score</div><div id="sorter-score" class="stat-val green">0/0</div></div>
+            <div class="stat-box"><div class="stat-lbl">Streak</div><div id="sorter-streak" class="stat-val gold">0</div></div>
+            <div class="stat-box"><div class="stat-lbl">Avg Time</div><div id="sorter-avg" class="stat-val mono">—</div></div>
+          </div>
+          <div id="sorter-card-frame" class="drill-frame face" style="margin:6px 0;"></div>
+          <div id="sorter-speed-pill" class="speed-badge">Ready — tap a bin fast!</div>
+          <div class="sorter-bins">
+            <button type="button" id="sorter-bin-a" class="sorter-bin-btn"><span id="sorter-bin-a-lbl">Low (1–26)</span><span class="dim mono" style="font-size:10px;">← or [A]</span></button>
+            <button type="button" id="sorter-bin-b" class="sorter-bin-btn"><span id="sorter-bin-b-lbl">High (27–52)</span><span class="dim mono" style="font-size:10px;">→ or [D]</span></button>
+          </div>
+          <div id="sorter-feedback" class="muted" style="font-size:12px;min-height:18px;"></div>
+        </div>
+
+        <!-- 2. Non-Sequential Study (By Value / By Suit) -->
+        <div id="lab-panel-groups" class="card hidden">
+          <div class="row-between wrap">
+            <div>
+              <h4 style="margin:0;font-size:15px;">Non-Sequential Learning (Break the Sequence Crutch)</h4>
+              <p class="muted" style="margin:2px 0 0;font-size:12px;">Aronson recommends learning all four Aces, then Twos, etc. (or suit-by-suit) so recall never depends on the neighboring card.</p>
+            </div>
+            <div class="row">
+              <button type="button" id="groups-by-val" class="btn sm primary">By Value (A–K)</button>
+              <button type="button" id="groups-by-suit" class="btn sm">By Suit</button>
+            </div>
+          </div>
+          <div id="groups-grid" class="grid-2"></div>
+        </div>
+
+        <!-- 3. Endpoints Principle Trainer -->
+        <div id="lab-panel-endpoints" class="card hidden">
+          <div class="row-between wrap">
+            <div>
+              <h4 style="margin:0;font-size:15px;">Endpoints Trainer (Center Cut &amp; 5-Card Location)</h4>
+              <p class="muted" style="margin:2px 0 0;font-size:12px;">Find the <strong>highest</strong> stack # (bottom/face of block) or <strong>lowest</strong> (top of block) without counting.</p>
+            </div>
+            <div class="row wrap">
+              <select id="ep-target-type" class="select" style="width:auto;">
+                <option value="max">Find HIGHEST Stack #</option>
+                <option value="min">Find LOWEST Stack #</option>
+              </select>
+              <select id="ep-size" class="select" style="width:auto;">
+                <option value="5">5 cards</option>
+                <option value="7">7 cards</option>
+                <option value="9">9 cards</option>
+              </select>
+              <button type="button" id="ep-new-btn" class="btn sm primary">New Packet</button>
+            </div>
+          </div>
+          <div id="ep-cards-row" class="row wrap" style="justify-content:center;gap:10px;padding:12px 0;"></div>
+          <div id="ep-result" class="card compact hidden" style="text-align:center;font-size:13px;"></div>
+        </div>
+
+        <!-- 4. Counting Principle (Pulse Reading Simulator) -->
+        <div id="lab-panel-counting" class="card hidden">
+          <div class="row-between wrap">
+            <div>
+              <h4 style="margin:0;font-size:15px;">Counting Principle (Pulse Reading Drill)</h4>
+              <p class="muted" style="margin:2px 0 0;font-size:12px;">A spectator cut off a packet, shuffled it, and spread it face up. Count the cards silently, then name the original cut-to card!</p>
+            </div>
+            <button type="button" id="cnt-new-btn" class="btn sm primary">New Cut Packet</button>
+          </div>
+          <div id="cnt-spread" class="row wrap" style="gap:6px;padding:10px;background:var(--surface);border:1px solid var(--border);border-radius:12px;"></div>
+          <div class="row wrap" style="justify-content:center;">
+            <input id="cnt-guess" type="text" class="input" style="max-width:200px;text-align:center;" placeholder="Card (e.g. 7D, AS)" />
+            <button type="button" id="cnt-check-btn" class="btn primary">Check Card</button>
+            <button type="button" id="cnt-reveal-btn" class="btn">Reveal</button>
+          </div>
+          <div id="cnt-feedback" class="muted" style="text-align:center;font-size:13px;min-height:20px;"></div>
+        </div>
+
+        <!-- 5. Open Index Simulator -->
+        <div id="lab-panel-openindex" class="card hidden">
+          <div class="row-between wrap">
+            <div>
+              <h4 style="margin:0;font-size:15px;">Open Index Simulator</h4>
+              <p class="muted" style="margin:2px 0 0;font-size:12px;">Name any card, simulate an estimated cut, glimpse the bottom card, and see the exact adjustment needed to bring the target to top.</p>
+            </div>
+            <button type="button" id="oi-random-btn" class="btn sm gold-outline">Random Card</button>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="muted" style="font-size:12px;">Target Named Card</label>
+              <select id="oi-target" class="select" style="margin-top:4px;"></select>
+            </div>
+            <div>
+              <label class="muted" style="font-size:12px;">Simulated Bottom Glimpse (where you cut)</label>
+              <select id="oi-glimpse" class="select" style="margin-top:4px;"></select>
+            </div>
+          </div>
+          <div class="row" style="justify-content:center;">
+            <button type="button" id="oi-cut-btn" class="btn primary">Simulate Estimated Cut (±6 cards)</button>
+          </div>
+          <div id="oi-output" class="subcard" style="font-size:13px;"></div>
+        </div>
+
+        <!-- 6. Moments to Remember (Mental Recitation Grid) -->
+        <div id="lab-panel-recite" class="card hidden">
+          <div class="row-between wrap">
+            <div>
+              <h4 style="margin:0;font-size:15px;">Moments to Remember — Recitation Check</h4>
+              <p class="muted" style="margin:2px 0 0;font-size:12px;">Tap tiles one by one to reveal as you recite the stack forward, backward, or in chunks of 10.</p>
+            </div>
+            <div class="row wrap">
+              <button type="button" id="recite-fwd-btn" class="btn sm primary">Forward</button>
+              <button type="button" id="recite-rev-btn" class="btn sm">Backward</button>
+              <button type="button" id="recite-hide-btn" class="btn sm danger">Hide All</button>
+              <button type="button" id="recite-show-btn" class="btn sm green-outline">Reveal All</button>
+            </div>
+          </div>
+          <div id="recite-grid" class="row wrap" style="gap:6px;justify-content:center;"></div>
         </div>
       </div>
 
@@ -270,7 +399,7 @@
         </div>
         <div class="row-between wrap muted" style="font-size:12px;">
           <span>Steps: <strong id="faro-step-count" class="gold">0</strong> • <span id="faro-history" class="mono">Start</span></span>
-          <div class="row wrap"><button id="faro-tap-mode-btn" type="button" class="btn sm">Tap-to-Move: Off</button><span id="faro-ortiz-match" class="pill">0/52 Aronson</span><span id="faro-target-ndo" class="gold"></span></div>
+          <div class="row wrap"><button id="faro-tap-mode-btn" type="button" class="btn sm">Tap-to-Move: Off</button><span id="faro-stack-match" class="pill">0/52 Aronson</span><span id="faro-target-ndo" class="gold"></span></div>
         </div>
       </div>
       <div class="card"><div id="faro-deck-grid" class="grid-faro"></div></div>
@@ -336,19 +465,26 @@
       <div class="section-head">
         <div>
           <h2>Sleights</h2>
-          <p>Tap proficiency bar to set (or tap again to clear). Hit 📅 to schedule practice.</p>
+          <p>Tap Drill for cold-streak practice or tap the bar to rate.</p>
         </div>
-        <button id="add-sleight-btn" class="btn primary">+ Add Sleight</button>
+        <div class="row wrap">
+          <div id="sleight-scope-toggle" class="scope-toggle" role="group" aria-label="Sleights scope">
+            <button type="button" data-sl-scope="active" class="scope-btn">Active (0)</button>
+            <button type="button" data-sl-scope="all" class="scope-btn active">All (31)</button>
+          </div>
+          <button id="add-sleight-btn" class="btn primary">+ Add Sleight</button>
+        </div>
       </div>
       <div class="card compact">
         <div class="row">
-          <input id="sleight-search" type="text" class="input grow" placeholder="Search sleight, book, note..." />
+          <input id="sleight-search" type="text" class="input grow" placeholder="Search sleight, category, cue, note..." />
           <button id="sleight-filter-toggle" class="btn shrink0">
             <span>Filters</span><span id="sleight-filter-badge" class="pill solid-gold hidden">0</span>
           </button>
           <span id="sleight-match-pill" class="pill gold">0</span>
         </div>
         <div id="sleight-filters-drawer" class="grid-filters divider-top hidden">
+          <select id="sleight-cat-filter" class="select"><option value="ALL">Category: Any</option></select>
           <select id="sleight-book-filter" class="select"><option value="ALL">All Books</option></select>
           <select id="sleight-diff-filter" class="select">
             <option value="ALL">Difficulty: Any</option>
@@ -357,8 +493,8 @@
             <option value="Advanced">Advanced</option>
           </select>
           <select id="sleight-sort" class="select">
+            <option value="name" selected>Sort: Name</option>
             <option value="needs">Sort: Needs Practice</option>
-            <option value="name">Sort: Name</option>
             <option value="prof-desc">Sort: Highest Proficiency</option>
             <option value="diff">Sort: Difficulty</option>
             <option value="book">Sort: Book</option>
@@ -399,19 +535,25 @@
 
     <!-- PRACTICE CALENDAR -->
     <section id="tab-calendar" class="view-panel hidden">
-      <div id="cal-summary-bar" class="hub-grid-4"></div>
       <div class="section-head">
         <div>
           <h2>Practice Calendar</h2>
-          <p>Schedule sleights, effects, or routines and export 1-tap <span class="mono">.ics</span> events to Proton / Google Calendar.</p>
+          <p>Schedule drills, sleights, or routines and export <span class="mono">.ics</span> events.</p>
         </div>
-        <button id="cal-add-btn" class="btn primary">+ Schedule Session</button>
+        <div class="row wrap">
+          <button id="cal-export-ics-btn" type="button" class="btn">Export .ics</button>
+          <button id="cal-add-btn" class="btn primary">+ Schedule</button>
+        </div>
       </div>
+      <div id="cal-summary-bar" class="cal-strip"></div>
       <div class="card">
         <div class="row-between">
-          <button id="cal-prev-month" class="btn sm">←</button>
-          <h3 id="cal-month-label" style="margin:0;font-size:14px;">Month Year</h3>
-          <button id="cal-next-month" class="btn sm">→</button>
+          <button id="cal-prev-month" class="btn sm" aria-label="Previous month">←</button>
+          <div class="row" style="gap:8px;">
+            <h3 id="cal-month-label" style="margin:0;font-size:14px;">Month Year</h3>
+            <button id="cal-today-btn" type="button" class="btn sm hidden">Today</button>
+          </div>
+          <button id="cal-next-month" class="btn sm" aria-label="Next month">→</button>
         </div>
         <div class="grid-cal">
           <div class="cal-head">Sun</div><div class="cal-head">Mon</div><div class="cal-head">Tue</div>
@@ -424,8 +566,13 @@
         </div>
       </div>
       <div class="col">
-        <div class="row-between"><h3 id="cal-selected-date-label" class="section-label">Sessions</h3><span id="cal-selected-count" class="muted" style="font-size:11px;">0</span></div>
+        <div class="row-between">
+          <h3 id="cal-selected-date-label" class="section-label">Sessions</h3>
+          <span id="cal-selected-count" class="muted" style="font-size:11px;">0</span>
+        </div>
+        <div id="cal-quick-add" class="quick-chips"></div>
         <div id="cal-day-sessions" class="col"></div>
+        <div id="cal-upcoming-wrap" class="col hidden" style="margin-top:6px;"></div>
       </div>
     </section>
   </main>
@@ -465,8 +612,10 @@
   <div id="practice-body" class="practice-body"></div>
 </div>
 
-<div id="toast" class="toast hidden"></div>
-<script src="app.js"></script>
+<div id="sleight-drill-overlay" class="sdrill-overlay hidden" role="dialog" aria-modal="true" aria-label="Sleight Drill"></div>
+<div id="action-menu-pop" class="action-menu-pop hidden" role="menu"></div>
 
+<div id="toast" class="toast hidden"></div>
+<script src="./app.js"></script>
 </body>
 </html>
