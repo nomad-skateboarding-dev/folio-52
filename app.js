@@ -9,12 +9,23 @@ function todayISO() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
+// True Top-Down Bicycle US New Deck Order (Face-Down Deck: #1 Top -> #52 Face)
+// Top-to-bottom: AH..KH (1-13), AC..KC (14-26), KD..AD (27-39), KS..AS (40-52)
 function buildUSNDO() {
-  return [...RANKS_ASC.map(r => r + 'S'), ...RANKS_ASC.map(r => r + 'D'), ...RANKS_DESC.map(r => r + 'C'), ...RANKS_DESC.map(r => r + 'H')];
+  return [...RANKS_ASC.map(r => r + 'H'), ...RANKS_ASC.map(r => r + 'C'), ...RANKS_DESC.map(r => r + 'D'), ...RANKS_DESC.map(r => r + 'S')];
 }
+// True Top-Down Swapped NDO (Spades & Diamonds swapped: AH..KH, AC..KC, KS..AS, KD..AD)
 function buildSwappedNDO() {
-  return [...RANKS_ASC.map(r => r + 'D'), ...RANKS_ASC.map(r => r + 'S'), ...RANKS_DESC.map(r => r + 'C'), ...RANKS_DESC.map(r => r + 'H')];
+  return [...RANKS_ASC.map(r => r + 'H'), ...RANKS_ASC.map(r => r + 'C'), ...RANKS_DESC.map(r => r + 'S'), ...RANKS_DESC.map(r => r + 'D')];
 }
+const MAJOR_SYSTEM_PEGS = [
+  'Tie','Noah','Ma','Rye','Law','Shoe','Cow','Ivy','Bee','Toes',
+  'Tot','Tin','Tomb','Tire','Towel','Dish','Tack','Dove','Tub','Nose',
+  'Net','Nun','Gnome','Nero','Nail','Notch','Neck','Knife','Knob','Mouse',
+  'Mat','Moon','Mummy','Mower','Mule','Match','Mug','Movie','Mop','Rose',
+  'Rod','Rain','Ram','Roar','Roll','Roach','Rock','Roof','Rope','Lace',
+  'Lid','Lion'
+];
 function applyOutFaro(d) { const o = []; for (let i = 0; i < 26; i++) o.push(d[i], d[i + 26]); return o; }
 function applyInFaro(d) { const o = []; for (let i = 0; i < 26; i++) o.push(d[i + 26], d[i]); return o; }
 function applyReverseOutFaro(d) { const t = [], b = []; for (let i = 0; i < 52; i++) (i % 2 === 0 ? t : b).push(d[i]); return t.concat(b); }
@@ -68,17 +79,55 @@ const DEFAULT_PRESENTATIONS = [
   }
 ];
 
+function deriveMissingSleightDifficulties(sleights, effects) {
+  const rankMap = { Beginner: 1, Intermediate: 2, Advanced: 3 };
+  const byRank = { 1: 'Beginner', 2: 'Intermediate', 3: 'Advanced' };
+  (sleights || []).forEach(sl => {
+    if (sl.difficulty && rankMap[sl.difficulty]) return;
+    let best = 0;
+    (effects || []).forEach(ef => {
+      if ((ef.sleightIds || []).includes(sl.id) && rankMap[ef.difficulty]) {
+        best = Math.max(best, rankMap[ef.difficulty]);
+      }
+    });
+    sl.difficulty = byRank[best] || 'Intermediate';
+  });
+}
+
+function hydrateEffectsFromSeed(savedEffects, seedEffects) {
+  const seedMap = new Map((seedEffects || []).map(e => [e.id, e]));
+  return savedEffects.map(ef => {
+    const seed = seedMap.get(ef.id);
+    if (!seed) return ef;
+    const next = { ...ef };
+    if (!Array.isArray(next.steps) || !next.steps.length) {
+      if (Array.isArray(seed.steps) && seed.steps.length) next.steps = [...seed.steps];
+    }
+    if (seed.venue === 'Standing or Table' && (next.venue === 'Table' || !next.venue)) {
+      next.venue = seed.venue;
+    }
+    return next;
+  });
+}
+
 function loadState() {
   let parsed = null;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) parsed = JSON.parse(raw);
   } catch (e) {}
+  const effects = (parsed && Array.isArray(parsed.effects) && parsed.effects.length)
+    ? hydrateEffectsFromSeed(parsed.effects, SEED_CATALOG.effects)
+    : SEED_CATALOG.effects.map(e => ({ ...e, steps: Array.isArray(e.steps) ? [...e.steps] : [] }));
+  const sleights = (parsed && Array.isArray(parsed.sleights) && parsed.sleights.length)
+    ? parsed.sleights.map(s => ({ ...s }))
+    : SEED_CATALOG.sleights.map(s => ({ ...s, proficiency: 0, lastPracticed: '', myNote: '' }));
+  deriveMissingSleightDifficulties(sleights, effects);
   return {
     lockedCards: (parsed && parsed.lockedCards) || {},
     stackNotes: (parsed && parsed.stackNotes) || {},
-    effects: (parsed && Array.isArray(parsed.effects) && parsed.effects.length) ? parsed.effects : SEED_CATALOG.effects.map(e => ({ ...e })),
-    sleights: (parsed && Array.isArray(parsed.sleights) && parsed.sleights.length) ? parsed.sleights : SEED_CATALOG.sleights.map(s => ({ ...s, proficiency: 0, lastPracticed: '', myNote: '' })),
+    effects,
+    sleights,
     theory: (parsed && Array.isArray(parsed.theory) && parsed.theory.length) ? parsed.theory : SEED_CATALOG.theory.map(t => ({ ...t })),
     workingEffects: (parsed && Array.isArray(parsed.workingEffects)) ? parsed.workingEffects : [],
     routines: (parsed && Array.isArray(parsed.routines)) ? parsed.routines : [],
@@ -93,7 +142,7 @@ function loadState() {
 
 let SEED_CATALOG = {
   catalogName: 'Folio 52 — Public Domain Catalog',
-  schemaVersion: 'v4-generic',
+  schemaVersion: 'v4-generic-steps',
   storageNamespace: STORAGE_KEY,
   bookCount: 0,
   books: [],
@@ -104,9 +153,14 @@ let SEED_CATALOG = {
 
 async function loadSeedCatalog() {
   try {
-    const res = await fetch('./catalog.json', { cache: 'no-store' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
+    let data = null;
+    if (typeof window !== 'undefined' && window.__EMBEDDED_CATALOG__ && typeof window.__EMBEDDED_CATALOG__ === 'object') {
+      data = window.__EMBEDDED_CATALOG__;
+    } else {
+      const res = await fetch('./catalog.json', { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      data = await res.json();
+    }
     if (data && typeof data === 'object') {
       SEED_CATALOG = {
         ...SEED_CATALOG,
@@ -119,7 +173,7 @@ async function loadSeedCatalog() {
     }
   } catch (err) {
     console.warn('Could not load ./catalog.json:', err);
-    showToast('Could not load catalog.json — open via web host or local server.');
+    showToast('Could not load catalog.json — open via web host or use the standalone HTML file.');
   }
 }
 let state = null;
@@ -687,7 +741,7 @@ function buildSiStebbins() {
 
 const BUILTIN_STACKS = [
   { id: 'aronson', name: "Simon Aronson Stack", hasMirrorPairs: false, builtin: true, cards: [...ACTIVE_STACK] },
-  { id: 'ndo', name: 'US New Deck Order', hasMirrorPairs: false, builtin: true, cards: [...US_NDO] },
+  { id: 'ndo', name: 'US Bicycle NDO (Top-Down)', hasMirrorPairs: false, builtin: true, cards: [...US_NDO] },
   { id: 'stebbins', name: 'Si Stebbins (+3 CHaSeD)', hasMirrorPairs: false, builtin: true, cards: buildSiStebbins() }
 ];
 
@@ -1082,9 +1136,32 @@ document.getElementById('peg-key-btn')?.addEventListener('click', () => {
         <div><strong>Queens:</strong> Cream, Queen, Steam, Dream.</div>
         <div><strong>Kings:</strong> King, Hinge, Sing, Drink.</div>
       </div>
-      <p class="muted" style="margin:0;font-size:11px;">Tap <strong>✎</strong> on any card tile to save your own peg word or association.</p>
+      <div class="col" style="gap:6px;">
+        <div class="row-between">
+          <div class="section-label">1–52 Major System Pegs</div>
+          <button type="button" id="fill-major-pegs-btn" class="btn sm primary">Fill Empty Pegs</button>
+        </div>
+        <div class="peg-ref-grid">
+          ${MAJOR_SYSTEM_PEGS.map((w, i) => `<div><span class="mono muted">#${i + 1}</span> <strong>${w}</strong></div>`).join('')}
+        </div>
+      </div>
+      <p class="muted" style="margin:0;font-size:11px;">Filling empty pegs preserves any custom notes you already saved. Tap <strong>✎</strong> on any tile to customize.</p>
     </div>
   `);
+  document.getElementById('fill-major-pegs-btn')?.addEventListener('click', () => {
+    let added = 0;
+    ACTIVE_STACK.forEach((code, idx) => {
+      if (!(state.stackNotes[code] || '').trim()) {
+        state.stackNotes[code] = MAJOR_SYSTEM_PEGS[idx] || '';
+        added++;
+      }
+    });
+    saveState();
+    renderStackChart();
+    if (activeGroup === 'deck' && activeSub === 'overview') renderDeckOverview();
+    closeModal();
+    showToast(added ? `Filled ${added} empty Major System peg${added === 1 ? '' : 's'}.` : 'All 52 cards already have peg notes.');
+  });
 });
 document.getElementById('clear-mirror-btn').addEventListener('click', () => { selectedMirrorPos = null; renderStackChart(); });
 function syncSuitButtons() {
@@ -1342,6 +1419,93 @@ function populateBookFilter() {
 }
 document.getElementById('cat-filter-toggle').addEventListener('click', () => document.getElementById('cat-filters-drawer').classList.toggle('hidden'));
 function getSleightNameById(id) { const s = state.sleights.find(x => x.id === id); return s ? s.name : id; }
+
+function findCatalogEffectForWorking(we) {
+  if (!we) return null;
+  if (we.catalogEffectId) {
+    const byId = state.effects.find(x => x.id === we.catalogEffectId);
+    if (byId) return byId;
+  }
+  const t = (we.title || '').trim().toLowerCase();
+  if (!t) return null;
+  return state.effects.find(x => (x.name || '').trim().toLowerCase() === t) || null;
+}
+
+function buildBeatsFromCatalogEffect(catEf, existingBeats = []) {
+  const steps = Array.isArray(catEf.steps) ? catEf.steps.filter(s => String(s || '').trim()) : [];
+  const slIds = Array.isArray(catEf.sleightIds) ? catEf.sleightIds : [];
+  const slObjs = slIds.map(id => ({ id, name: getSleightNameById(id) }));
+
+  if (!steps.length) {
+    return slObjs.map((sl, i) => {
+      const prev = existingBeats[i] || {};
+      return {
+        sleightId: sl.id,
+        move: sl.name,
+        patter: prev.patter || '',
+        cue: prev.cue || '',
+        principle: prev.principle || '',
+        landed: Boolean(prev.landed),
+        fails: Number(prev.fails) || 0
+      };
+    });
+  }
+
+  const usedSl = new Set();
+  const beats = steps.map((stepText, idx) => {
+    const lower = stepText.toLowerCase();
+    let matched = null;
+    for (const sl of slObjs) {
+      const keyWords = sl.name.toLowerCase().replace(/\(.*?\)/g, '').split(/[:—–-]/)[0].trim();
+      const idWords = sl.id.replace(/-/g, ' ');
+      if ((keyWords.length >= 4 && lower.includes(keyWords)) || (idWords.length >= 4 && lower.includes(idWords))) {
+        matched = sl;
+        usedSl.add(sl.id);
+        break;
+      }
+    }
+    const prev = existingBeats[idx] || {};
+    const keepMove = !matched && prev.move && prev.move !== `Step ${idx + 1}`;
+    return {
+      sleightId: matched ? matched.id : (keepMove ? (prev.sleightId || '') : ''),
+      move: matched ? matched.name : (keepMove ? prev.move : `Step ${idx + 1}`),
+      patter: prev.patter || '',
+      cue: stepText,
+      principle: prev.principle || '',
+      landed: Boolean(prev.landed),
+      fails: Number(prev.fails) || 0
+    };
+  });
+
+  // Ensure every catalog sleight is attached to at least one beat
+  const leftover = slObjs.filter(sl => !usedSl.has(sl.id));
+  leftover.forEach(sl => {
+    const openBeat = beats.find(b => !b.sleightId);
+    if (openBeat) {
+      openBeat.sleightId = sl.id;
+      openBeat.move = sl.name;
+    } else {
+      beats.push({ sleightId: sl.id, move: sl.name, patter: '', cue: '', principle: '', landed: false, fails: 0 });
+    }
+  });
+  return beats;
+}
+
+function createWorkingEffectFromCatalog(ef) {
+  return {
+    id: makeId('we'),
+    catalogEffectId: ef.id,
+    title: ef.name,
+    book: `${ef.book}${ef.page ? ' • ' + ef.page : ''}`,
+    setup: ef.setup || 'Impromptu',
+    gaff: ef.gaffed || 'Ungaffed',
+    venue: ef.venue || 'Standing',
+    stackImpact: ef.stackImpact || 'N/A',
+    audit: { threeSentence: '', mustBelieve: '', criticalInterval: '', angles: '', out: '' },
+    beats: buildBeatsFromCatalogEffect(ef)
+  };
+}
+
 function renderCatalog() {
   const q = document.getElementById('cat-search').value.trim().toLowerCase();
   const book = document.getElementById('cat-book').value;
@@ -1357,12 +1521,20 @@ function renderCatalog() {
 
   const list = state.effects.filter(e => {
     if (book !== 'ALL' && e.book !== book) return false;
-    if (venue !== 'ALL' && !(e.venue || '').toLowerCase().includes(venue.toLowerCase())) return false;
+    if (venue !== 'ALL') {
+      const ev = (e.venue || '').toLowerCase();
+      if (venue === 'Standing-Friendly') {
+        if (!ev.includes('standing')) return false;
+      } else if (ev !== venue.toLowerCase()) {
+        return false;
+      }
+    }
     if (gaff !== 'ALL' && !(e.gaffed || '').toLowerCase().startsWith(gaff.toLowerCase())) return false;
     if (setup !== 'ALL' && !(e.setup || '').toLowerCase().includes(setup.toLowerCase())) return false;
     if (impact !== 'ALL' && !(e.stackImpact || '').toLowerCase().includes(impact.toLowerCase())) return false;
     if (diff !== 'ALL' && (e.difficulty || '') !== diff) return false;
-    if (q && !`${e.name} ${e.book} ${e.page} ${e.summary} ${(e.sleightIds || []).map(getSleightNameById).join(' ')}`.toLowerCase().includes(q)) return false;
+    const stepsTxt = (e.steps || []).join(' ');
+    if (q && !`${e.name} ${e.book} ${e.page} ${e.summary} ${stepsTxt} ${(e.sleightIds || []).map(getSleightNameById).join(' ')}`.toLowerCase().includes(q)) return false;
     return true;
   });
   document.getElementById('catalog-match-pill').textContent = String(list.length);
@@ -1374,6 +1546,7 @@ function renderCatalog() {
     card.className = 'card';
     const imp = e.stackImpact || '';
     const impCls = imp.toLowerCase().includes('preserves') ? 'green' : imp.toLowerCase().includes('destroys') ? 'warn' : '';
+    const steps = Array.isArray(e.steps) ? e.steps.filter(Boolean) : [];
     card.innerHTML = `<div class="col grow">
       <div class="row-start">
         <div>
@@ -1385,17 +1558,28 @@ function renderCatalog() {
       <div class="row wrap" style="gap:5px;">
         ${e.venue ? `<span class="pill">${esc(e.venue)}</span>` : ''}
         ${imp && imp !== 'N/A' ? `<span class="pill ${impCls}">${esc(imp)}</span>` : ''}
+        ${steps.length ? `<span class="pill">${steps.length} Steps</span>` : ''}
       </div>
       <p style="margin:0;font-size:12px;color:var(--muted);">${esc(e.summary)}</p>
+      ${steps.length ? `
+        <details class="cat-steps-box">
+          <summary>Steps (${steps.length})</summary>
+          <ol class="cat-steps-list">${steps.map(st => `<li>${esc(st)}</li>`).join('')}</ol>
+        </details>
+      ` : ''}
       ${(e.sleightIds || []).length ? `<div class="row wrap" style="gap:4px;margin-top:4px;">${(e.sleightIds || []).map(sid => {
         const sObj = state.sleights.find(x => x.id === sid);
         const sName = sObj ? sObj.name : sid;
         const lv = sObj ? (Number(sObj.proficiency) || 0) : 0;
-        return `<button type="button" data-cat-sl="${esc(sid)}" class="sl-pill-btn ${lv > 0 ? 'lv' + lv : ''}" title="Click to edit/rate sleight">${esc(sName)}${lv > 0 ? ` (${lv}/5)` : ''}</button>`;
+        return `<button type="button" data-cat-sl="${esc(sid)}" class="sl-pill-btn ${lv > 0 ? 'lv' + lv : ''}" title="Click to drill or rate sleight">${esc(sName)}${lv > 0 ? ` (${lv}/5)` : ''}</button>`;
       }).join('')}</div>` : ''}
     </div>
     <div class="row-between divider-top">
-      <div class="row"><button data-send-r="${esc(e.id)}" class="btn sm primary">→ Pool</button><button data-sched-ef="${esc(e.id)}" class="btn sm" title="Schedule">${CAL_ICO}</button></div>
+      <div class="row">
+        <button data-send-r="${esc(e.id)}" class="btn sm primary">→ Pool</button>
+        ${state.routines.length ? `<button data-send-rt="${esc(e.id)}" class="btn sm gold-outline">+ Routine</button>` : ''}
+        <button data-sched-ef="${esc(e.id)}" class="btn sm" title="Schedule">${CAL_ICO}</button>
+      </div>
       <div class="row"><button data-edit-e="${esc(e.id)}" class="text-btn">Edit</button><button data-del-e="${esc(e.id)}" class="text-btn danger">Del</button></div>
     </div>`;
     el.appendChild(card);
@@ -1410,14 +1594,40 @@ function renderCatalog() {
   el.querySelectorAll('[data-send-r]').forEach(b => b.addEventListener('click', () => {
     const ef = state.effects.find(x => x.id === b.dataset.sendR);
     if (!ef) return;
-    state.workingEffects.unshift({ id: makeId('we'), title: ef.name, book: `${ef.book}${ef.page ? ' • ' + ef.page : ''}`, setup: ef.setup || 'Impromptu', gaff: ef.gaffed || 'Ungaffed', venue: ef.venue || 'Standing', stackImpact: ef.stackImpact || 'N/A', audit: { threeSentence: '', mustBelieve: '', criticalInterval: '', angles: '', out: '' }, beats: (ef.sleightIds || []).map(id => ({ sleightId: id, move: getSleightNameById(id), patter: '', cue: '' })) });
-    saveState(); navigate('repertoire', 'routines'); showToast(`Added "${ef.name}" to Effects Pool.`);
+    const we = createWorkingEffectFromCatalog(ef);
+    state.workingEffects.unshift(we);
+    effectCollapsedMap.set(we.id, false);
+    saveState(); navigate('repertoire', 'routines'); showToast(`Added "${ef.name}" with ${we.beats.length} beat${we.beats.length === 1 ? '' : 's'} to Pool.`);
+  }));
+  el.querySelectorAll('[data-send-rt]').forEach(b => b.addEventListener('click', () => {
+    const ef = state.effects.find(x => x.id === b.dataset.sendRt);
+    if (!ef) return;
+    if (state.routines.length === 1) {
+      const r = state.routines[0];
+      const we = createWorkingEffectFromCatalog(ef);
+      r.effects = r.effects || [];
+      r.effects.push(we);
+      effectCollapsedMap.set(we.id, false);
+      saveState(); navigate('repertoire', 'routines'); showToast(`Added "${ef.name}" to "${r.title}".`);
+      return;
+    }
+    openModal(`Add "${ef.name}" to Routine`, `<div class="col">${state.routines.map(r => `<button type="button" data-pick-rt="${esc(r.id)}" class="hub-list-row" style="width:100%;text-align:left;"><strong>${esc(r.title)}</strong><span class="muted">${(r.effects || []).length} effects →</span></button>`).join('')}</div>`);
+    document.querySelectorAll('[data-pick-rt]').forEach(btn => btn.addEventListener('click', () => {
+      const r = state.routines.find(x => x.id === btn.dataset.pickRt);
+      if (!r) return;
+      const we = createWorkingEffectFromCatalog(ef);
+      r.effects = r.effects || [];
+      r.effects.push(we);
+      effectCollapsedMap.set(we.id, false);
+      saveState(); closeModal(); navigate('repertoire', 'routines'); showToast(`Added "${ef.name}" to "${r.title}".`);
+    }));
   }));
 }
 ['cat-search','cat-book','cat-venue','cat-gaff','cat-stack-req','cat-stack-impact','cat-diff'].forEach(id => document.getElementById(id).addEventListener(id === 'cat-search' ? 'input' : 'change', renderCatalog));
 function openEffectModal(existing = null) {
-  const e = existing || { id:'', name:'', book:'', page:'', venue:'Standing', gaffed:'Ungaffed', setup:'Impromptu', stackImpact:'Preserves Stack', difficulty:'Intermediate', summary:'', sleightIds:[] };
+  const e = existing || { id:'', name:'', book:'', page:'', venue:'Standing', gaffed:'Ungaffed', setup:'Impromptu', stackImpact:'Preserves Stack', difficulty:'Intermediate', summary:'', steps:[], sleightIds:[] };
   const slText = (e.sleightIds || []).map(getSleightNameById).join(', ');
+  const stepsText = (e.steps || []).join('\n');
   openModal(existing ? 'Edit Effect' : 'New Effect', `
     <form id="ef-form" class="col">
       <input name="name" required class="input" value="${esc(e.name)}" placeholder="Effect name" />
@@ -1448,7 +1658,8 @@ function openEffectModal(existing = null) {
         <option value="N/A" ${e.stackImpact === 'N/A' ? 'selected' : ''}>N/A</option>
       </select>
       <input name="sleights" list="sleights-datalist" class="input" value="${esc(slText)}" placeholder="Sleights (comma-separated)" />
-      <textarea name="summary" rows="3" class="textarea" placeholder="Summary">${esc(e.summary)}</textarea>
+      <textarea name="summary" rows="2" class="textarea" placeholder="Summary">${esc(e.summary)}</textarea>
+      <textarea name="steps" rows="4" class="textarea" placeholder="Step-by-step breakdown (one step per line)">${esc(stepsText)}</textarea>
       <button type="submit" class="btn primary full">Save Effect</button>
     </form>
   `);
@@ -1463,6 +1674,7 @@ function openEffectModal(existing = null) {
       state.sleights.push({ id: newId, name, category: 'Custom', difficulty: fd.get('difficulty'), sources: [], proficiency: 0, myNote: '' });
       return newId;
     });
+    const steps = String(fd.get('steps') || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     const obj = {
       ...e,
       id: existing ? existing.id : `custom::${Date.now()}`,
@@ -1475,11 +1687,13 @@ function openEffectModal(existing = null) {
       setup: fd.get('setup').trim() || 'Impromptu',
       stackImpact: fd.get('stackImpact'),
       sleightIds,
+      steps,
       summary: fd.get('summary').trim()
     };
     if (existing) { const i = state.effects.findIndex(x => x.id === existing.id); if (i >= 0) state.effects[i] = obj; }
     else state.effects.unshift(obj);
-    saveState(); populateBookFilter(); renderCatalog(); closeModal(); showToast('Effect saved.');
+    deriveMissingSleightDifficulties(state.sleights, state.effects);
+    saveState(); populateBookFilter(); renderCatalog(); renderSleights({ keepOrder: true }); closeModal(); showToast('Effect saved.');
   });
 }
 document.getElementById('cat-new-effect-btn').addEventListener('click', () => openEffectModal());
@@ -1701,15 +1915,51 @@ function openSetupSheetModal(r) {
   document.getElementById('setup-done-btn').addEventListener('click', closeModal);
 }
 
+function syncAllSleightViews(opts = {}) {
+  const keepOrder = opts.keepOrder !== false;
+  saveState();
+  renderSleights({ keepOrder });
+  renderRoutines();
+  renderCatalog();
+  if (activeGroup === 'repertoire' && activeSub === 'overview') renderRepOverview();
+  const pracOv = document.getElementById('practice-overlay');
+  if (pracOv && !pracOv.classList.contains('hidden')) renderPracticeOverlayBody();
+  if (sleightDrillState && sleightDrillState.activeId) renderSleightDrill();
+}
+
+function getEffectSleightIds(ef) {
+  const seen = new Set();
+  const out = [];
+  (ef && ef.beats || []).forEach(b => {
+    const sl = findSleightForBeat(b);
+    if (sl && !seen.has(sl.id)) { seen.add(sl.id); out.push(sl); }
+  });
+  return out
+    .sort((a, b) => (Number(a.proficiency) || 0) - (Number(b.proficiency) || 0) || a.name.localeCompare(b.name))
+    .map(s => s.id);
+}
+
+function getRoutineSleightIdsList(r) {
+  const seen = new Set();
+  const out = [];
+  (r && r.effects || []).forEach(ef => {
+    (ef.beats || []).forEach(b => {
+      const sl = findSleightForBeat(b);
+      if (sl && !seen.has(sl.id)) { seen.add(sl.id); out.push(sl); }
+    });
+  });
+  return out
+    .sort((a, b) => (Number(a.proficiency) || 0) - (Number(b.proficiency) || 0) || a.name.localeCompare(b.name))
+    .map(s => s.id);
+}
+
 function logColdAttempt(sleightId, hit) {
   const sl = state.sleights.find(x => x.id === sleightId);
   if (!sl) return;
   sl.coldHits = (Number(sl.coldHits) || 0) + (hit ? 1 : 0);
   sl.coldMisses = (Number(sl.coldMisses) || 0) + (hit ? 0 : 1);
   sl.lastPracticed = todayISO();
-  saveState();
-  renderSleights({ keepOrder: true });
-  renderRoutines();
+  syncAllSleightViews({ keepOrder: true });
   showToast(`${sl.name}: ${hit ? 'Cold Hit ✓' : 'Flash ✕'} (${sl.coldHits}/${sl.coldHits + sl.coldMisses})`);
 }
 
@@ -1730,7 +1980,24 @@ function routineRuntimeSec(r) {
   return (r.effects || []).reduce((sum, ef) => sum + (Number(state.effectRuntimes[ef.id || ef.title]) || 0), 0);
 }
 
-let practiceState = { routines: [], title: '', elapsedSec: 0, intervalId: null, laps: [] };
+let practiceState = { routines: [], title: '', elapsedSec: 0, intervalId: null, laps: [], viewMode: 'full' };
+
+function getPracticeSleightQueue() {
+  const seen = new Set();
+  const out = [];
+  (practiceState.routines || []).forEach(r => {
+    getRoutineSleightIdsList(r).forEach(id => {
+      if (!seen.has(id)) {
+        seen.add(id);
+        const sl = state.sleights.find(x => x.id === id);
+        if (sl) out.push(sl);
+      }
+    });
+  });
+  return out
+    .sort((a, b) => (Number(a.proficiency) || 0) - (Number(b.proficiency) || 0) || a.name.localeCompare(b.name))
+    .map(s => s.id);
+}
 
 function updatePracticeClockUI() {
   const clock = document.getElementById('practice-clock');
@@ -1743,8 +2010,18 @@ function updatePracticeClockUI() {
 
 function renderPracticeOverlayBody() {
   const totalSaved = practiceState.routines.reduce((acc, r) => acc + routineRuntimeSec(r), 0);
+  const mode = practiceState.viewMode || 'full';
   document.getElementById('practice-total-runtime').textContent =
-    `Saved Effects Total: ${formatRuntime(totalSaved)} • Live Run: ${formatRuntime(practiceState.elapsedSec)}`;
+    `Saved Total: ${formatRuntime(totalSaved)} • Live Run: ${formatRuntime(practiceState.elapsedSec)} • View: ${mode.charAt(0).toUpperCase() + mode.slice(1)}`;
+
+  document.querySelectorAll('[data-pmode]').forEach(b => b.classList.toggle('active', b.dataset.pmode === mode));
+
+  const setQueue = getPracticeSleightQueue();
+  const drillSetBtn = document.getElementById('practice-drill-set-btn');
+  if (drillSetBtn) {
+    drillSetBtn.classList.toggle('hidden', !setQueue.length);
+    drillSetBtn.textContent = `Drill Sleights (${setQueue.length})`;
+  }
 
   const lapsHtml = practiceState.laps.length
     ? `<div class="card compact"><div class="section-label">Beat Laps</div><div class="row wrap">${practiceState.laps.map((l, i) => `<span class="pill mono">Lap ${i + 1}: ${formatRuntime(l)}</span>`).join('')}</div></div>`
@@ -1759,27 +2036,105 @@ function renderPracticeOverlayBody() {
       ${(r.effects || []).map((ef, ei) => {
         const key = ef.id || ef.title;
         const savedSec = Number(state.effectRuntimes[key]) || 0;
+        const pres = state.presentations.find(p => (p.effectTitle || '').toLowerCase() === (ef.title || '').toLowerCase());
+        const efQueue = getEffectSleightIds(ef);
+
+        if (mode === 'script') {
+          const patterBeats = (ef.beats || []).filter(b => (b.patter || '').trim());
+          return `
+            <div class="practice-script-card">
+              <div class="row-between wrap">
+                <h4 style="margin:0;font-size:15px;color:var(--text);">Effect ${ei + 1}: ${esc(ef.title)}</h4>
+                <div class="row wrap no-print">
+                  <span class="pill mono">${formatRuntime(savedSec)}</span>
+                  <button type="button" data-save-ef-time="${esc(key)}" class="btn sm gold-outline">Save Live Time</button>
+                </div>
+              </div>
+              ${pres && (pres.premise || pres.hook) ? `
+                <div class="practice-script-hook">
+                  ${pres.premise ? `<div><strong>Premise:</strong> ${esc(pres.premise)}</div>` : ''}
+                  ${pres.hook ? `<div style="margin-top:3px;"><strong>Hook:</strong> ${esc(pres.hook)}</div>` : ''}
+                </div>
+              ` : ''}
+              ${patterBeats.length ? patterBeats.map((b, bi) => `
+                <div>
+                  <div class="mono dim" style="font-size:10px;">BEAT ${bi + 1}${b.principle ? ' • ' + esc(b.principle) : ''}</div>
+                  <p class="practice-script-line">${esc(b.patter)}</p>
+                </div>
+              `).join('') : (pres && pres.fullPatter ? `<p class="practice-script-line" style="white-space:pre-line;">${esc(pres.fullPatter)}</p>` : '<p class="dim" style="margin:0;font-size:12px;font-style:italic;">No patter lines written yet — add patter on beats or in Scripts.</p>')}
+              ${pres && pres.closing ? `<div class="muted" style="font-size:12px;"><strong>Closing:</strong> ${esc(pres.closing)}</div>` : ''}
+            </div>
+          `;
+        }
+
+        if (mode === 'handling') {
+          return `
+            <div class="subcard">
+              <div class="row-between wrap divider-soft">
+                <h4 style="margin:0;font-size:14px;color:var(--text);">Effect ${ei + 1}: ${esc(ef.title)}</h4>
+                <div class="row wrap no-print">
+                  ${efQueue.length ? `<button type="button" data-p-drill-ef="${esc(efQueue.join(','))}" class="btn sm primary">Drill (${efQueue.length})</button>` : ''}
+                  <span class="pill mono">${formatRuntime(savedSec)}</span>
+                  <button type="button" data-save-ef-time="${esc(key)}" class="btn sm gold-outline">Save Time</button>
+                </div>
+              </div>
+              ${(ef.beats || []).map((b, bi) => {
+                const slObj = findSleightForBeat(b);
+                const p = slObj ? (Number(slObj.proficiency) || 0) : 0;
+                return `
+                  <div class="practice-handling-row">
+                    <div class="row-between wrap" style="gap:6px;">
+                      <div class="row wrap" style="gap:6px;">
+                        <span class="pill mono">Step ${bi + 1}</span>
+                        ${slObj ? `<button type="button" data-p-drill="${esc(slObj.id)}" class="beat-sleight-link" title="Drill sleight">${esc(slObj.name)}</button>` : `<strong>${esc(b.move || 'Action')}</strong>`}
+                      </div>
+                      ${slObj ? `
+                        <div class="row no-print" style="gap:4px;">
+                          <button type="button" data-p-drill="${esc(slObj.id)}" class="btn sm primary">Drill</button>
+                          <button type="button" data-p-hit="${esc(slObj.id)}" class="pill cold-ok" title="Cold Hit">✓</button>
+                          <button type="button" data-p-miss="${esc(slObj.id)}" class="pill cold-miss" title="Flash">✕</button>
+                          <div class="beat-prof-row">${[1,2,3,4,5].map(l => `<button type="button" data-p-rate="${slObj.id}:${l}" class="beat-prof-btn ${p >= l ? 'lv' + p : ''}">${l}</button>`).join('')}</div>
+                        </div>
+                      ` : ''}
+                    </div>
+                    ${b.cue ? `<div class="muted" style="font-size:12px;">${esc(b.cue)}</div>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
+
         return `
           <div class="subcard">
             <div class="row-between wrap divider-soft">
               <h4 style="margin:0;font-size:14px;color:var(--text);">Effect ${ei + 1}: ${esc(ef.title)}</h4>
               <div class="row wrap no-print">
+                ${efQueue.length ? `<button type="button" data-p-drill-ef="${esc(efQueue.join(','))}" class="btn sm">Drill (${efQueue.length})</button>` : ''}
                 <span class="pill mono">${formatRuntime(savedSec)}</span>
                 <button type="button" data-save-ef-time="${esc(key)}" class="btn sm gold-outline">Save Live Time</button>
               </div>
             </div>
             ${(ef.beats || []).map((b, bi) => {
-              const slObj = state.sleights.find(x => x.name.toLowerCase() === (b.move || '').trim().toLowerCase()) || null;
+              const slObj = findSleightForBeat(b);
               const p = slObj ? (Number(slObj.proficiency) || 0) : 0;
               return `
                 <div class="beat-card">
                   <div class="mono dim" style="font-size:10px;">BEAT ${bi + 1}</div>
                   ${b.patter ? `<p style="margin:0;font-style:italic;font-size:14px;color:var(--text);">${esc(b.patter)}</p>` : ''}
                   <div class="row wrap" style="justify-content:space-between;">
-                    <span style="font-weight:700;color:var(--text);">Sleight: ${esc(b.move || '—')}</span>
-                    ${slObj ? `<div class="beat-prof-row no-print">${[1,2,3,4,5].map(l => `<button type="button" data-p-rate="${slObj.id}:${l}" class="beat-prof-btn ${p >= l ? 'lv' + p : ''}">${l}</button>`).join('')}</div>` : ''}
+                    <div class="row wrap" style="gap:6px;">
+                      <span class="muted" style="font-size:11px;font-weight:700;">Sleight:</span>
+                      ${slObj ? `<button type="button" data-p-drill="${esc(slObj.id)}" class="beat-sleight-link" title="Open Sleight Drill">${esc(slObj.name)}</button>` : `<span style="font-weight:700;color:var(--text);">${esc(b.move || '—')}</span>`}
+                    </div>
+                    ${slObj ? `
+                      <div class="row no-print" style="gap:4px;">
+                        <button type="button" data-p-drill="${esc(slObj.id)}" class="btn sm">Drill</button>
+                        <div class="beat-prof-row">${[1,2,3,4,5].map(l => `<button type="button" data-p-rate="${slObj.id}:${l}" class="beat-prof-btn ${p >= l ? 'lv' + p : ''}">${l}</button>`).join('')}</div>
+                      </div>
+                    ` : ''}
                   </div>
-                  ${b.cue ? `<div class="muted" style="font-size:12px;">Note: ${esc(b.cue)}</div>` : ''}
+                  ${b.cue ? `<div class="muted" style="font-size:12px;">Handling: ${esc(b.cue)}</div>` : ''}
                 </div>
               `;
             }).join('')}
@@ -1810,12 +2165,20 @@ function renderPracticeOverlayBody() {
       const v = Number(lvl);
       if (!sl) return;
       sl.proficiency = sl.proficiency === v ? 0 : v;
-      saveState();
-      renderPracticeOverlayBody();
-      renderSleights();
-      renderRoutines();
+      syncAllSleightViews({ keepOrder: true });
     });
   });
+
+  container.querySelectorAll('[data-p-hit]').forEach(btn => btn.addEventListener('click', () => logColdAttempt(btn.dataset.pHit, true)));
+  container.querySelectorAll('[data-p-miss]').forEach(btn => btn.addEventListener('click', () => logColdAttempt(btn.dataset.pMiss, false)));
+  container.querySelectorAll('[data-p-drill]').forEach(btn => btn.addEventListener('click', () => {
+    const q = setQueue.length ? setQueue : [btn.dataset.pDrill];
+    openSleightDrill(btn.dataset.pDrill, q);
+  }));
+  container.querySelectorAll('[data-p-drill-ef]').forEach(btn => btn.addEventListener('click', () => {
+    const q = btn.dataset.pDrillEf.split(',').filter(Boolean);
+    if (q.length) openSleightDrill(q[0], q);
+  }));
 }
 
 function openPracticeWindow(routinesList, title) {
@@ -1827,6 +2190,17 @@ function openPracticeWindow(routinesList, title) {
   updatePracticeClockUI();
   renderPracticeOverlayBody();
 }
+
+document.querySelectorAll('[data-pmode]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    practiceState.viewMode = btn.dataset.pmode;
+    renderPracticeOverlayBody();
+  });
+});
+document.getElementById('practice-drill-set-btn')?.addEventListener('click', () => {
+  const q = getPracticeSleightQueue();
+  if (q.length) openSleightDrill(q[0], q);
+});
 
 function stopPracticeTimer() {
   if (practiceState.intervalId) {
@@ -1902,7 +2276,9 @@ function openBeatForm(effectObj, idx = null) {
       fails: Number(cur.fails) || 0
     };
     if (idx !== null) effectObj.beats[idx] = beat; else effectObj.beats.push(beat);
-    saveState(); renderRoutines(); renderSleights(); closeModal(); showToast('Beat saved & linked.');
+    effectCollapsedMap.set(effectObj.id, false);
+    deriveMissingSleightDifficulties(state.sleights, state.effects);
+    syncAllSleightViews({ keepOrder: true }); closeModal(); showToast('Beat saved & linked.');
   });
 }
 function openWorkingEffectModal(targetRoutine = null, existing = null) {
@@ -1920,13 +2296,73 @@ function openWorkingEffectModal(targetRoutine = null, existing = null) {
     saveState(); renderRoutines(); closeModal();
   });
 }
+const effectCollapsedMap = new Map();
+function isEffectCollapsed(ef, effectCount) {
+  if (!ef) return false;
+  if (effectCollapsedMap.has(ef.id)) return effectCollapsedMap.get(ef.id);
+  const beatsLen = (ef.beats || []).length;
+  return effectCount >= 2 && beatsLen > 0;
+}
+
 function openAddEffectToRoutineModal(r) {
   const pool = state.workingEffects || [];
-  openModal(`Add Effect to "${r.title}"`, `<div class="col">${pool.length ? pool.map(pe => `<div class="subcard row-between" style="flex-direction:row;"><strong>${esc(pe.title)}</strong><button data-pp="${pe.id}" class="btn sm primary">+ Add</button></div>`).join('') : '<p class="muted" style="font-size:12px;">Pool is empty.</p>'}<button id="ci-ef" class="btn gold-outline full">+ Create Brand-New Effect Here</button></div>`);
+  openModal(`Add Effect to "${r.title}"`, `
+    <div class="col" style="gap:12px;">
+      ${pool.length ? `
+        <div class="col">
+          <div class="section-label">From Effects Pool (${pool.length})</div>
+          ${pool.map(pe => `<div class="catalog-picker-row"><div><strong>${esc(pe.title)}</strong><div class="dim" style="font-size:10px;">${(pe.beats || []).length} beats</div></div><button type="button" data-pp="${esc(pe.id)}" class="btn sm primary">+ Add</button></div>`).join('')}
+        </div>
+      ` : ''}
+      <div class="col">
+        <div class="section-label">From Catalog (Auto-Builds Beats from Steps)</div>
+        <input id="rt-cat-picker-q" type="text" class="input" placeholder="Search catalog by title, book, or step..." />
+        <div id="rt-cat-picker-list" class="catalog-picker-list"></div>
+      </div>
+      <button id="ci-ef" type="button" class="btn gold-outline full">+ Create Brand-New Effect Here</button>
+    </div>
+  `);
+
   document.querySelectorAll('[data-pp]').forEach(btn => btn.addEventListener('click', () => {
     const idx = state.workingEffects.findIndex(x => x.id === btn.dataset.pp);
-    if (idx >= 0) { const ef = state.workingEffects.splice(idx, 1)[0]; r.effects = r.effects || []; r.effects.push(ef); saveState(); renderRoutines(); closeModal(); }
+    if (idx >= 0) {
+      const ef = state.workingEffects.splice(idx, 1)[0];
+      r.effects = r.effects || [];
+      r.effects.push(ef);
+      effectCollapsedMap.set(ef.id, false);
+      saveState(); renderRoutines(); closeModal(); showToast(`Added "${ef.title}".`);
+    }
   }));
+
+  const renderPickerList = () => {
+    const q = (document.getElementById('rt-cat-picker-q')?.value || '').trim().toLowerCase();
+    const matches = state.effects.filter(ef => !q || `${ef.name} ${ef.book} ${(ef.steps || []).join(' ')}`.toLowerCase().includes(q));
+    const box = document.getElementById('rt-cat-picker-list');
+    if (!box) return;
+    box.innerHTML = matches.length ? matches.map(ef => {
+      const sc = (ef.steps || []).length;
+      return `<div class="catalog-picker-row">
+        <div class="grow" style="min-width:0;">
+          <strong class="truncate" style="display:block;">${esc(ef.name)}</strong>
+          <div class="dim truncate" style="font-size:10px;">${esc(ef.book)}${ef.venue ? ' • ' + esc(ef.venue) : ''}${sc ? ` • ${sc} steps` : ''}</div>
+        </div>
+        <button type="button" data-pick-cat="${esc(ef.id)}" class="btn sm primary shrink0">+ Add</button>
+      </div>`;
+    }).join('') : '<div class="dim" style="font-size:12px;">No matching catalog effects.</div>';
+    box.querySelectorAll('[data-pick-cat]').forEach(btn => btn.addEventListener('click', () => {
+      const catEf = state.effects.find(x => x.id === btn.dataset.pickCat);
+      if (!catEf) return;
+      const we = createWorkingEffectFromCatalog(catEf);
+      r.effects = r.effects || [];
+      r.effects.push(we);
+      effectCollapsedMap.set(we.id, false);
+      saveState(); renderRoutines(); closeModal();
+      showToast(`Added "${catEf.name}" with ${we.beats.length} beat${we.beats.length === 1 ? '' : 's'}.`);
+    }));
+  };
+  document.getElementById('rt-cat-picker-q')?.addEventListener('input', renderPickerList);
+  renderPickerList();
+
   document.getElementById('ci-ef').addEventListener('click', () => openWorkingEffectModal(r, null));
 }
 // Floating Action Popover Menu (•••)
@@ -1991,6 +2427,10 @@ function renderEffectCardHtml(ef, scopeKey, effectCount = 1) {
   const hasAudit = Boolean(a.threeSentence || a.mustBelieve || a.criticalInterval || a.angles || a.out);
   const dm = dmScoreCount(ef);
   const isRoutine = scopeKey !== 'pool';
+  const collapsed = isEffectCollapsed(ef, effectCount);
+  const efSleightIds = getEffectSleightIds(ef);
+  const patterCnt = beats.filter(b => (b.patter || '').trim()).length;
+
   return `<div class="subcard">
     <div class="row-start">
       <div class="grow">
@@ -2003,6 +2443,7 @@ function renderEffectCardHtml(ef, scopeKey, effectCount = 1) {
         </div>
         <div class="row wrap" style="margin-top:3px;gap:6px;">
           ${ef.book ? `<span class="gold" style="font-size:10px;">${esc(ef.book)}</span>` : ''}
+          ${ef.venue ? `<span class="pill">${esc(ef.venue)}</span>` : ''}
           ${ef.stackImpact && ef.stackImpact !== 'N/A' ? `<span class="pill">${esc(ef.stackImpact)}</span>` : ''}
         </div>
       </div>
@@ -2014,38 +2455,50 @@ function renderEffectCardHtml(ef, scopeKey, effectCount = 1) {
     </div>
     ${hasAudit ? `<div class="audit-box"><div class="audit-grid">${a.mustBelieve ? `<div><strong>Must-Believe:</strong> ${esc(a.mustBelieve)}</div>` : ''}${a.angles ? `<div><strong>Angles:</strong> ${esc(a.angles)}</div>` : ''}${a.out ? `<div><strong>Out:</strong> ${esc(a.out)}</div>` : ''}</div></div>` : ''}
     ${ef.slotHint && !beats.length ? `<div class="slot-hint">${esc(ef.slotHint)}</div>` : ''}
-    <div class="col">
-      ${beats.map((b, bi) => {
-        const profMatch = findSleightForBeat(b);
-        const prof = profMatch ? (profMatch.proficiency > 0 ? `${profMatch.proficiency}/5 ${PROF_LABELS[profMatch.proficiency]}` : 'Unrated') : null;
-        return `<div class="beat-card">
-          <div class="row-start">
-            <div class="grow"><div class="mono dim" style="font-size:9px;">BEAT ${bi + 1}</div>${b.patter ? `<p style="margin:2px 0 0;font-style:italic;color:var(--text);">${esc(b.patter)}</p>` : '<p class="dim" style="margin:2px 0 0;font-style:italic;">No patter yet</p>'}</div>
-            <div class="row shrink0" style="gap:4px;">
-              ${beats.length > 1 ? `<button data-mv-b data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" data-bi="${bi}" data-dir="-1" class="text-btn muted" title="Move beat up">↑</button><button data-mv-b data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" data-bi="${bi}" data-dir="1" class="text-btn muted" title="Move beat down">↓</button>` : ''}
-              <button data-eb data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" data-bi="${bi}" class="text-btn">Edit</button>
-              <button data-db data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" data-bi="${bi}" class="text-btn muted" title="Delete beat">×</button>
-            </div>
-          </div>
-          <div class="row wrap divider-soft" style="justify-content:space-between;">
-            <div class="row wrap" style="gap:5px;">
-              <span class="muted" style="font-size:10px;font-weight:700;text-transform:uppercase;">Sleight:</span>
-              ${profMatch ? `<button type="button" data-beat-drill="${esc(profMatch.id)}" class="beat-sleight-link" title="Open Sleight Drill">${esc(b.move || '—')}</button>` : `<strong class="gold">${esc(b.move || '—')}</strong>`}
-              ${prof ? `<span class="pill ${profMatch && profMatch.proficiency > 0 ? 'lv' + profMatch.proficiency : ''}">${esc(prof)}</span>` : ''}
-            </div>
-            ${profMatch ? `<div class="beat-prof-row" title="Update sleight proficiency">${[1,2,3,4,5].map(l => `<button type="button" data-beat-rate data-sid="${esc(profMatch.id)}" data-lvl="${l}" class="beat-prof-btn ${(profMatch.proficiency || 0) >= l ? 'lv' + (profMatch.proficiency || l) : ''}">${l}</button>`).join('')}</div>` : ''}
-          </div>
-          ${b.cue ? `<p class="muted" style="margin:0;font-size:11px;">Note: ${esc(b.cue)}</p>` : ''}
-          <div class="beat-tel-row">
-            ${b.principle ? `<button type="button" data-theory-q="${esc(b.principle)}" class="pill theory-tag">${esc(b.principle)}</button>` : ''}
-            <button type="button" data-beat-landed data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" data-bi="${bi}" class="pill ${b.landed ? 'landed-on' : ''}">${b.landed ? '★ Landed' : '☆ Landed'}</button>
-            <button type="button" data-beat-fail data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" data-bi="${bi}" class="pill ${b.fails > 0 ? 'cold-miss' : ''}">Miss: ${b.fails || 0}</button>
-            ${b.fails > 0 ? `<button type="button" data-beat-fail-reset data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" data-bi="${bi}" class="pill" title="Reset miss count to 0">Reset 0</button>` : ''}
-          </div>
-        </div>`;
-      }).join('')}
-      <button data-ab data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" class="btn sm dashed">+ Add Beat (Patter + Sleight)</button>
+
+    <div class="beat-collapse-bar ${collapsed ? '' : 'expanded'}" data-toggle-ef="${esc(ef.id)}" role="button" tabindex="0" aria-expanded="${collapsed ? 'false' : 'true'}">
+      <div class="beat-collapse-left">
+        <span class="beat-collapse-chev">▸</span>
+        <span class="truncate">Beats &amp; Handling (${beats.length})</span>
+        ${beats.length ? `<span class="dim" style="font-size:10px;">${patterCnt}/${beats.length} patter</span>` : ''}
+      </div>
+      ${efSleightIds.length ? `<button type="button" data-ef-drill="${esc(efSleightIds.join(','))}" class="btn sm primary shrink0">Drill (${efSleightIds.length})</button>` : ''}
     </div>
+
+    ${collapsed ? '' : `
+      <div class="col">
+        ${beats.map((b, bi) => {
+          const profMatch = findSleightForBeat(b);
+          const prof = profMatch ? (profMatch.proficiency > 0 ? `${profMatch.proficiency}/5 ${PROF_LABELS[profMatch.proficiency]}` : 'Unrated') : null;
+          return `<div class="beat-card">
+            <div class="row-start">
+              <div class="grow"><div class="mono dim" style="font-size:9px;">BEAT ${bi + 1}</div>${b.patter ? `<p style="margin:2px 0 0;font-style:italic;color:var(--text);">${esc(b.patter)}</p>` : '<p class="dim" style="margin:2px 0 0;font-style:italic;">No patter yet</p>'}</div>
+              <div class="row shrink0" style="gap:4px;">
+                ${beats.length > 1 ? `<button data-mv-b data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" data-bi="${bi}" data-dir="-1" class="text-btn muted" title="Move beat up">↑</button><button data-mv-b data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" data-bi="${bi}" data-dir="1" class="text-btn muted" title="Move beat down">↓</button>` : ''}
+                <button data-eb data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" data-bi="${bi}" class="text-btn">Edit</button>
+                <button data-db data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" data-bi="${bi}" class="text-btn muted" title="Delete beat">×</button>
+              </div>
+            </div>
+            <div class="row wrap divider-soft" style="justify-content:space-between;">
+              <div class="row wrap" style="gap:5px;">
+                <span class="muted" style="font-size:10px;font-weight:700;text-transform:uppercase;">Sleight:</span>
+                ${profMatch ? `<button type="button" data-beat-drill="${esc(profMatch.id)}" data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" class="beat-sleight-link" title="Open Sleight Drill">${esc(b.move || '—')}</button>` : `<strong class="gold">${esc(b.move || '—')}</strong>`}
+                ${prof ? `<span class="pill ${profMatch && profMatch.proficiency > 0 ? 'lv' + profMatch.proficiency : ''}">${esc(prof)}</span>` : ''}
+              </div>
+              ${profMatch ? `<div class="beat-prof-row" title="Update sleight proficiency">${[1,2,3,4,5].map(l => `<button type="button" data-beat-rate data-sid="${esc(profMatch.id)}" data-lvl="${l}" class="beat-prof-btn ${(profMatch.proficiency || 0) >= l ? 'lv' + (profMatch.proficiency || l) : ''}">${l}</button>`).join('')}</div>` : ''}
+            </div>
+            ${b.cue ? `<p class="muted" style="margin:0;font-size:11px;">Handling: ${esc(b.cue)}</p>` : ''}
+            <div class="beat-tel-row">
+              ${b.principle ? `<button type="button" data-theory-q="${esc(b.principle)}" class="pill theory-tag">${esc(b.principle)}</button>` : ''}
+              <button type="button" data-beat-landed data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" data-bi="${bi}" class="pill ${b.landed ? 'landed-on' : ''}">${b.landed ? '★ Landed' : '☆ Landed'}</button>
+              <button type="button" data-beat-fail data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" data-bi="${bi}" class="pill ${b.fails > 0 ? 'cold-miss' : ''}">Miss: ${b.fails || 0}</button>
+              ${b.fails > 0 ? `<button type="button" data-beat-fail-reset data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" data-bi="${bi}" class="pill" title="Reset miss count to 0">Reset 0</button>` : ''}
+            </div>
+          </div>`;
+        }).join('')}
+        <button data-ab data-scope="${esc(scopeKey)}" data-ef="${esc(ef.id)}" class="btn sm dashed">+ Add Beat (Patter + Sleight)</button>
+      </div>
+    `}
   </div>`;
 }
 function locateEffect(sk, eid) {
@@ -2062,14 +2515,18 @@ function renderRoutines() {
     const card = document.createElement('div');
     card.className = 'card';
     const effs = r.effects || [];
+    const rSleights = getRoutineSleightIdsList(r);
+    const anyCollapsed = effs.some(ef => isEffectCollapsed(ef, effs.length));
     card.innerHTML = `<div class="row-start">
       <div class="grow">
         <div class="row wrap" style="gap:6px;"><h3 style="margin:0;font-size:16px;color:var(--text);">${esc(r.title)}</h3><span class="pill mono">${formatRuntime(routineRuntimeSec(r))}</span>${(() => { const w = routineWeakestLevel(r); return w !== null ? `<span class="pill ${w > 0 ? 'lv' + w : ''}" title="Weakest sleight in routine">${w > 0 ? w + '/5 Set Ready' : 'Unrated'}</span>` : ''; })()}</div>
         ${routineStackWarnings(r).map(msg => `<div class="pill warn" style="margin-top:4px;white-space:normal;">${esc(msg)}</div>`).join('')}
         ${r.notes ? `<p class="muted" style="margin:3px 0 0;font-size:11px;">${esc(r.notes)}</p>` : ''}
       </div>
-      <div class="row shrink0" style="gap:6px;">
+      <div class="row shrink0 wrap" style="gap:5px;justify-content:flex-end;">
         <button data-prac="${r.id}" class="btn sm primary">⛶ Practice</button>
+        ${rSleights.length ? `<button type="button" data-r-drill="${r.id}" class="btn sm gold-outline" title="Drill all routine sleights">Drill (${rSleights.length})</button>` : ''}
+        ${effs.length ? `<button type="button" data-r-toggle-all="${r.id}" class="btn sm" title="Expand or collapse all beats">${anyCollapsed ? 'Expand' : 'Collapse'}</button>` : ''}
         <button type="button" data-r-menu="${r.id}" class="more-btn" aria-label="Routine actions" title="More actions">⋯</button>
       </div>
     </div>
@@ -2081,13 +2538,32 @@ function renderRoutines() {
     : '<div class="dim" style="font-size:12px;font-style:italic;">Pool is empty.</div>';
 
   list.querySelectorAll('[data-prac]').forEach(b => b.addEventListener('click', () => { const r = state.routines.find(x => x.id === b.dataset.prac); if (r) openPracticeWindow([r], r.title); }));
+  list.querySelectorAll('[data-r-drill]').forEach(b => b.addEventListener('click', () => {
+    const r = state.routines.find(x => x.id === b.dataset.rDrill);
+    const q = getRoutineSleightIdsList(r);
+    if (q.length) openSleightDrill(q[0], q);
+  }));
+  list.querySelectorAll('[data-r-toggle-all]').forEach(b => b.addEventListener('click', () => {
+    const r = state.routines.find(x => x.id === b.dataset.rToggleAll);
+    if (!r) return;
+    const effs = r.effects || [];
+    const anyCol = effs.some(ef => isEffectCollapsed(ef, effs.length));
+    effs.forEach(ef => effectCollapsedMap.set(ef.id, !anyCol));
+    renderRoutines();
+  }));
   list.querySelectorAll('[data-add-ef-to]').forEach(b => b.addEventListener('click', () => { const r = state.routines.find(x => x.id === b.dataset.addEfTo); if (r) openAddEffectToRoutineModal(r); }));
   list.querySelectorAll('[data-r-menu]').forEach(b => b.addEventListener('click', ev => {
     ev.stopPropagation();
     const r = state.routines.find(x => x.id === b.dataset.rMenu);
     if (!r) return;
-    openActionMenu(b, [
-      { label: 'Pre-Show Setup', meta: 'Checklist', onClick: () => openSetupSheetModal(r) },
+    const rSleights = getRoutineSleightIdsList(r);
+    const items = [
+      { label: 'Pre-Show Setup', meta: 'Checklist', onClick: () => openSetupSheetModal(r) }
+    ];
+    if (rSleights.length) {
+      items.push({ label: 'Drill Routine Sleights', meta: `${rSleights.length} moves`, onClick: () => openSleightDrill(rSleights[0], rSleights) });
+    }
+    items.push(
       { label: 'Schedule Practice', meta: 'Calendar', onClick: () => openScheduleModal('routine', r.id, r.title) },
       { label: 'Edit Routine', onClick: () => openRoutineModal(r) },
       { sep: true },
@@ -2096,10 +2572,31 @@ function renderRoutines() {
         state.routines = state.routines.filter(x => x.id !== r.id);
         saveState(); renderRoutines();
       }}
-    ]);
+    );
+    openActionMenu(b, items);
   }));
 
   const root = document.getElementById('tab-routines');
+  root.querySelectorAll('[data-toggle-ef]').forEach(bar => {
+    const toggle = () => {
+      const id = bar.dataset.toggleEf;
+      const curExpanded = bar.classList.contains('expanded');
+      effectCollapsedMap.set(id, curExpanded);
+      renderRoutines();
+    };
+    bar.addEventListener('click', ev => {
+      if (ev.target.closest('[data-ef-drill]')) return;
+      toggle();
+    });
+    bar.addEventListener('keydown', ev => {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle(); }
+    });
+  });
+  root.querySelectorAll('[data-ef-drill]').forEach(b => b.addEventListener('click', ev => {
+    ev.stopPropagation();
+    const q = b.dataset.efDrill.split(',').filter(Boolean);
+    if (q.length) openSleightDrill(q[0], q);
+  }));
   root.querySelectorAll('[data-ef-menu]').forEach(b => b.addEventListener('click', ev => {
     ev.stopPropagation();
     const sk = b.dataset.scope, eid = b.dataset.ef;
@@ -2110,14 +2607,29 @@ function renderRoutines() {
     const hasAudit = Boolean(a.threeSentence || a.mustBelieve || a.criticalInterval || a.angles || a.out);
     const dm = dmScoreCount(ef);
     const rx = ef.reaction;
-    const items = [
+    const efSl = getEffectSleightIds(ef);
+    const catMatch = findCatalogEffectForWorking(ef);
+    const items = [];
+    if (efSl.length) {
+      items.push({ label: 'Drill Effect Sleights', meta: `${efSl.length} moves`, onClick: () => openSleightDrill(efSl[0], efSl) });
+    }
+    if (catMatch && Array.isArray(catMatch.steps) && catMatch.steps.length) {
+      items.push({ label: 'Sync Steps → Beats', meta: `${catMatch.steps.length} steps`, onClick: () => {
+        ef.catalogEffectId = catMatch.id;
+        ef.beats = buildBeatsFromCatalogEffect(catMatch, ef.beats || []);
+        effectCollapsedMap.set(ef.id, false);
+        syncAllSleightViews({ keepOrder: true });
+        showToast(`Synced ${catMatch.steps.length} steps (patter preserved).`);
+      }});
+    }
+    items.push(
       { label: 'Performance Rating', meta: rx && (rx.climax || rx.hook) ? `Rx ${rx.climax || 0}/5` : 'React', onClick: () => openReactionModal(ef) },
       { label: 'Effect Audit', meta: dm > 0 ? `DM ${dm}/5` : (hasAudit ? '✓ Done' : '3-Sentence'), onClick: () => openAuditModal(ef) },
       pres
         ? { label: 'Open Script', onClick: () => openPresentationModal(pres) }
         : { label: 'Write Script', onClick: () => openPresentationModal({ id:'', effectTitle: ef.title, premise:'', hook:'', fullPatter:'', closing:'', theoryRef:'' }) },
       { label: 'Edit Effect', onClick: () => openWorkingEffectModal(r || null, ef) }
-    ];
+    );
     if (sk !== 'pool') {
       items.push({ label: 'Move to Pool', meta: '↩', onClick: () => {
         const idx = (r.effects || []).findIndex(x => x.id === eid);
@@ -2141,7 +2653,7 @@ function renderRoutines() {
   root.querySelectorAll('[data-eb]').forEach(b => b.addEventListener('click', () => { const { ef } = locateEffect(b.dataset.scope, b.dataset.ef); if (ef) openBeatForm(ef, Number(b.dataset.bi)); }));
   root.querySelectorAll('[data-db]').forEach(b => b.addEventListener('click', () => {
     const { ef } = locateEffect(b.dataset.scope, b.dataset.ef);
-    if (ef && confirm('Delete this beat?')) { ef.beats.splice(Number(b.dataset.bi), 1); saveState(); renderRoutines(); }
+    if (ef && confirm('Delete this beat?')) { ef.beats.splice(Number(b.dataset.bi), 1); syncAllSleightViews({ keepOrder: true }); }
   }));
   root.querySelectorAll('[data-theory-q]').forEach(b => b.addEventListener('click', () => openTheoryQuickView(b.dataset.theoryQ)));
   root.querySelectorAll('[data-beat-landed]').forEach(b => b.addEventListener('click', () => {
@@ -2159,7 +2671,7 @@ function renderRoutines() {
     bt.fails = (Number(bt.fails) || 0) + 1;
     const sl = findSleightForBeat(bt);
     if (sl) { sl.coldMisses = (Number(sl.coldMisses) || 0) + 1; sl.lastPracticed = todayISO(); }
-    saveState(); renderRoutines(); renderSleights(); showToast('Miss logged on beat & sleight.');
+    syncAllSleightViews({ keepOrder: true }); showToast('Miss logged on beat & sleight.');
   }));
   root.querySelectorAll('[data-beat-fail-reset]').forEach(b => b.addEventListener('click', () => {
     const { ef } = locateEffect(b.dataset.scope, b.dataset.ef);
@@ -2170,8 +2682,9 @@ function renderRoutines() {
   }));
   root.querySelectorAll('[data-open-pres]').forEach(b => b.addEventListener('click', () => { const p = state.presentations.find(x => x.id === b.dataset.openPres); if (p) openPresentationModal(p); }));
   root.querySelectorAll('[data-beat-drill]').forEach(b => b.addEventListener('click', () => {
-    const activeIds = [...getRoutineSleightIds()];
-    openSleightDrill(b.dataset.beatDrill, activeIds.length ? activeIds : null);
+    const { r, ef } = locateEffect(b.dataset.scope, b.dataset.ef);
+    const rQueue = r ? getRoutineSleightIdsList(r) : getEffectSleightIds(ef);
+    openSleightDrill(b.dataset.beatDrill, rQueue.length ? rQueue : [b.dataset.beatDrill]);
   }));
   root.querySelectorAll('[data-mv-ef]').forEach(b => b.addEventListener('click', () => {
     const dir = Number(b.dataset.dir);
@@ -2195,8 +2708,7 @@ function renderRoutines() {
     const v = Number(b.dataset.lvl);
     if (!sl) return;
     sl.proficiency = sl.proficiency === v ? 0 : v;
-    saveState();
-    renderRoutines();
+    syncAllSleightViews({ keepOrder: true });
     showToast(`${sl.name}: ${sl.proficiency ? sl.proficiency + '/5' : 'Unrated'}`);
   }));
 }
@@ -2405,9 +2917,8 @@ function openEditSleightModal(existing = null) {
         myNote
       });
     }
-    saveState();
     populateSleightFilters();
-    renderSleights();
+    syncAllSleightViews({ keepOrder: false });
     closeModal();
     showToast('Sleight saved.');
   });
@@ -2448,9 +2959,7 @@ function openSleightDrill(sleightId, queueIds = null) {
 function closeSleightDrill() {
   sleightDrillState.activeId = null;
   document.getElementById('sleight-drill-overlay').classList.add('hidden');
-  renderSleights({ keepOrder: true });
-  renderRoutines();
-  if (activeGroup === 'repertoire' && activeSub === 'overview') renderRepOverview();
+  syncAllSleightViews({ keepOrder: true });
 }
 
 function recordSleightDrillAttempt(isHit) {
@@ -2633,8 +3142,7 @@ function renderSleightDrill() {
   ov.querySelectorAll('[data-sd-rate]').forEach(b => b.addEventListener('click', () => {
     const v = Number(b.dataset.sdRate);
     s.proficiency = s.proficiency === v ? 0 : v;
-    saveState();
-    renderSleightDrill();
+    syncAllSleightViews({ keepOrder: true });
   }));
   document.getElementById('sdrill-toggle-note')?.addEventListener('click', () => {
     sleightDrillState.editingNote = !sleightDrillState.editingNote;
@@ -2761,12 +3269,16 @@ function renderSleights(opts) {
     const bookNote = getSleightBookNote(s);
     const invisCnt = getSleightInvisCount(s);
     const coldTotal = (Number(s.coldHits) || 0) + (Number(s.coldMisses) || 0);
+    const diffName = s.difficulty || 'Intermediate';
+    const diffCls = diffName === 'Beginner' ? 'diff-beg' : diffName === 'Advanced' ? 'diff-adv' : 'diff-int';
+    const linkedCatalogEffects = state.effects.filter(ef => (ef.sleightIds || []).includes(s.id));
 
     card.innerHTML = `<div class="row-start">
       <div class="grow">
         <h3 style="margin:0;font-size:14px;color:var(--text);">${esc(s.name)}</h3>
         <div class="row wrap" style="margin-top:4px;gap:5px;">
           <span class="pill ${catCls}">${esc(catName)}</span>
+          <span class="pill ${diffCls}">${esc(diffName)}</span>
           ${invisCnt > 0 ? `<span class="pill ${invisCnt === 4 ? 'green' : ''}" title="Invisibility Check">${invisCnt}/4 Invis</span>` : ''}
           ${showBook ? `<span class="muted" style="font-size:11px;">${esc(bookLabel)}</span>` : ''}
         </div>
@@ -2774,6 +3286,7 @@ function renderSleights(opts) {
       <span class="pill shrink0 ${p > 0 ? 'lv' + p : ''}">${pLabel}</span>
     </div>
     ${bookNote ? `<p class="sleight-book-note">${esc(bookNote)}</p>` : ''}
+    ${linkedCatalogEffects.length ? `<div class="sl-effect-links">${linkedCatalogEffects.map(ef => `<button type="button" data-sl-jump-ef="${esc(ef.name)}" class="sl-effect-chip" title="View in Catalog">↗ ${esc(ef.name)}</button>`).join('')}</div>` : ''}
     ${s.myNote ? `<button type="button" data-qnote="${s.id}" class="sleight-user-note" title="Tap to edit personal note"><span>✎ ${esc(s.myNote)}</span></button>` : ''}
     <div class="prof-row">${[1,2,3,4,5].map(l => `<button data-sr="${s.id}:${l}" class="prof-seg ${p > 0 && l <= p ? 'lv' + p : ''}" aria-label="Level ${l}: ${PROF_LABELS[l]}"></button>`).join('')}</div>
     <div class="row-between wrap" style="font-size:11px;gap:6px;">
@@ -2792,6 +3305,14 @@ function renderSleights(opts) {
   });
 
   el.querySelectorAll('[data-drill-sl]').forEach(b => b.addEventListener('click', () => openSleightDrill(b.dataset.drillSl, queueIds)));
+  el.querySelectorAll('[data-sl-jump-ef]').forEach(b => b.addEventListener('click', () => {
+    const qInp = document.getElementById('cat-search');
+    const bkSel = document.getElementById('cat-book');
+    if (bkSel) bkSel.value = 'ALL';
+    if (qInp) qInp.value = b.dataset.slJumpEf;
+    navigate('repertoire', 'catalog');
+    renderCatalog();
+  }));
   el.querySelectorAll('[data-qnote]').forEach(b => b.addEventListener('click', () => {
     const s = state.sleights.find(x => x.id === b.dataset.qnote);
     if (s) openQuickSleightNoteModal(s);
@@ -2800,7 +3321,7 @@ function renderSleights(opts) {
     const [id, l] = b.dataset.sr.split(':');
     const s = state.sleights.find(x => x.id === id);
     const v = Number(l);
-    if (s) { s.proficiency = s.proficiency === v ? 0 : v; saveState(); renderSleights({ keepOrder: true }); }
+    if (s) { s.proficiency = s.proficiency === v ? 0 : v; syncAllSleightViews({ keepOrder: true }); }
   }));
   el.querySelectorAll('[data-cold-hit]').forEach(b => b.addEventListener('click', () => logColdAttempt(b.dataset.coldHit, true)));
   el.querySelectorAll('[data-cold-miss]').forEach(b => b.addEventListener('click', () => logColdAttempt(b.dataset.coldMiss, false)));

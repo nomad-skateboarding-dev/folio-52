@@ -1582,3 +1582,207 @@ body[data-pillar="calendar"] { --pillar-accent: var(--pillar-calendar); }
   color: #052e16;
 }
 [data-theme="light"] .sdrill-thumb-hit { background: #16a34a; border-color: #16a34a; color: #ffffff; }
+/* === v10.30 Parity: Catalog Steps, Collapsible Beats, Practice Views & Sleight Sync === */
+.cat-steps-box {
+  margin-top: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.cat-steps-box > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 7px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  user-select: none;
+}
+.cat-steps-box > summary::-webkit-details-marker { display: none; }
+.cat-steps-box > summary::after {
+  content: "▸";
+  font-size: 11px;
+  color: var(--muted);
+  transition: transform 140ms ease;
+}
+.cat-steps-box[open] > summary::after { transform: rotate(90deg); }
+.cat-steps-box[open] > summary { border-bottom: 1px solid var(--border); }
+.cat-steps-list {
+  margin: 0;
+  padding: 8px 12px 10px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.cat-steps-list li { padding-left: 2px; }
+
+/* Collapsible Beat & Handling Bar inside Routine/Pool Effect Cards */
+.beat-collapse-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: left;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.beat-collapse-bar:hover { border-color: var(--muted); }
+.beat-collapse-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+.beat-collapse-chev {
+  display: inline-block;
+  width: 12px;
+  font-size: 11px;
+  color: var(--muted);
+  transition: transform 140ms ease;
+  flex-shrink: 0;
+}
+.beat-collapse-bar.expanded .beat-collapse-chev { transform: rotate(90deg); }
+
+/* Practice Mode View Toggle (Full / Script / Handling) */
+.practice-mode-toggle {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  gap: 2px;
+}
+.pmode-btn {
+  padding: 4px 9px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  transition: background 120ms ease, color 120ms ease;
+}
+.pmode-btn.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.practice-script-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--pillar-craft, var(--accent));
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.practice-script-hook {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.practice-script-line {
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--text);
+  margin: 0;
+}
+.practice-handling-row {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+}
+
+/* Catalog Picker inside Add Effect to Routine Modal */
+.catalog-picker-list {
+  max-height: 250px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 2px;
+}
+.catalog-picker-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 12px;
+}
+
+/* Bidirectional Effect Links on Sleight Cards */
+.sl-effect-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.sl-effect-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 600;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  cursor: pointer;
+}
+.sl-effect-chip:hover {
+  border-color: var(--pillar-repertoire, var(--accent));
+  color: var(--text);
+}
+
+/* Major System 1-52 Peg Preview Grid */
+.peg-ref-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  max-height: 200px;
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 11px;
+}
+@media (min-width: 480px) {
+  .peg-ref-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media print {
+  .practice-script-line { font-size: 14pt; color: #000; }
+  .practice-script-card, .practice-handling-row, .card, .subcard, .beat-card {
+    background: #fff !important;
+    color: #000 !important;
+    border-color: #ccc !important;
+    break-inside: avoid;
+  }
+}

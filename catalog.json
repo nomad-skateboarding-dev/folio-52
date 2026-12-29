@@ -1,6 +1,6 @@
 {
   "catalogName": "Folio 52 — Public Domain Catalog",
-  "schemaVersion": "v4-generic",
+  "schemaVersion": "v4-generic-steps",
   "storageNamespace": "folio52_generic_v1",
   "bookCount": 2,
   "books": [
@@ -41,6 +41,12 @@
       "sleightIds": [
         "diagonal-palm-shift",
         "blind-shuffle-top-1"
+      ],
+      "steps": [
+        "Set the four Aces on top of the deck (or cull them to top during a casual shuffle).",
+        "Have a spectator cut or select cards while retaining the top Ace stock with Blind Shuffle I.",
+        "Control the selected card cleanly with the Diagonal Palm Shift while assembling the packets.",
+        "Produce and assemble all four Aces cleanly onto the table to finish the coterie."
       ]
     },
     {
@@ -48,7 +54,7 @@
       "name": "The Divining Rod",
       "book": "The Expert at the Card Table",
       "page": "p. 174",
-      "venue": "Table",
+      "venue": "Standing or Table",
       "gaffed": "Ungaffed",
       "setup": "Impromptu",
       "stackImpact": "Destroys Stack",
@@ -57,6 +63,12 @@
       "partial": true,
       "sleightIds": [
         "blind-shuffle-top-1"
+      ],
+      "steps": [
+        "Have a card freely selected, noted, and returned to the top of the deck.",
+        "Execute Blind Shuffle I to retain the top stock while convincing the audience the deck is mixed.",
+        "Use an indifferent indicator card as the 'divining rod' inserted face up into the pack.",
+        "Reveal the selection cleanly right beside the divining rod."
       ]
     },
     {
@@ -73,6 +85,12 @@
       "partial": true,
       "sleightIds": [
         "palm-change"
+      ],
+      "steps": [
+        "Have two cards selected or note two contrasting indicator cards.",
+        "Place the first card into one packet/spectator's hand while keeping the second controlled.",
+        "Execute the Palm Change cleanly during the transfer to switch the two cards invisibly.",
+        "Have the spectator reveal their card to complete the two-card transposition."
       ]
     },
     {
@@ -80,7 +98,7 @@
       "name": "The Prearranged Deck",
       "book": "The Expert at the Card Table",
       "page": "p. 179",
-      "venue": "Standing",
+      "venue": "Standing or Table",
       "gaffed": "Ungaffed",
       "setup": "Full Stack",
       "stackImpact": "Preserves Stack",
@@ -90,6 +108,12 @@
       "sleightIds": [
         "blind-shuffles-full-deck",
         "fancy-blind-cut-1"
+      ],
+      "steps": [
+        "Begin with a full memorized or prearranged deck (pairs directly with the Simon Aronson Stack).",
+        "Perform Full-Deck Blind Shuffles and Fancy Blind Cut I (3-Throw) to establish total fairness.",
+        "Allow a spectator to cut the deck cleanly (in hands or on the table) and take the cut-to card.",
+        "Glimpse the bottom card of the upper half to deduce the selection instantly while keeping the stack intact."
       ]
     },
     {
@@ -97,7 +121,7 @@
       "name": "The Traveling Cards",
       "book": "The Expert at the Card Table",
       "page": "p. 185",
-      "venue": "Table",
+      "venue": "Standing or Table",
       "gaffed": "Ungaffed",
       "setup": "Impromptu",
       "stackImpact": "Destroys Stack",
@@ -106,6 +130,12 @@
       "partial": true,
       "sleightIds": [
         "top-palm-1"
+      ],
+      "steps": [
+        "Count out two equal packets (can be held by two spectators standing or placed on the table).",
+        "Have one packet chosen and secretly transfer cards via Top Palm while squaring the packet.",
+        "Deposit the palmed cards cleanly onto the second packet during a natural gesture.",
+        "Have both packets counted aloud to reveal the invisible travel across packets."
       ]
     },
     {
@@ -120,7 +150,13 @@
       "difficulty": "Intermediate",
       "summary": "Classic Erdnase card trick listed in Table of Contents (p. 188).",
       "partial": true,
-      "sleightIds": []
+      "sleightIds": [],
+      "steps": [
+        "Deal ten cards face up in a horizontal row across the table.",
+        "Turn away while the spectator mentally selects a card and secretly shifts cards from one end to the other.",
+        "Turn back and track the key displacement along the ten-card line.",
+        "Point directly to the spectator's thought-of card without touching the others."
+      ]
     },
     {
       "id": "teatct::the-acrobatic-jacks",
@@ -137,6 +173,12 @@
       "sleightIds": [
         "two-handed-shift",
         "top-change"
+      ],
+      "steps": [
+        "Display the four Jacks clearly and place them into separate sections of the deck.",
+        "Use the Two-Handed Shift to gather the Jacks back under control cleanly.",
+        "Execute the Top Change on a seemingly indifferent card to set up the final transposition.",
+        "Produce all four Jacks jumping back together in rapid sequence."
       ]
     },
     {
@@ -144,7 +186,7 @@
       "name": "A Mind Reading Trick",
       "book": "The Expert at the Card Table",
       "page": "p. 194",
-      "venue": "Standing",
+      "venue": "Standing or Table",
       "gaffed": "Ungaffed",
       "setup": "Impromptu",
       "stackImpact": "Preserves Stack",
@@ -153,6 +195,12 @@
       "partial": true,
       "sleightIds": [
         "card-thought-of-riffle"
+      ],
+      "steps": [
+        "Riffle the corner of the deck while a spectator thinks of one card they glimpse.",
+        "Use Erdnase's Riffle Determination technique to identify the exact thought-of card while preserving deck order.",
+        "Perform a casual false cut or shuffle to break any perceived link between the riffle and the reveal.",
+        "Build dramatic focus and name the spectator's thought-of card cleanly."
       ]
     },
     {
@@ -160,14 +208,20 @@
       "name": "Power of Concentrated Thought",
       "book": "The Expert at the Card Table",
       "page": "p. 196",
-      "venue": "Standing",
+      "venue": "Standing or Table",
       "gaffed": "Ungaffed",
       "setup": "Impromptu",
       "stackImpact": "Preserves Stack",
       "difficulty": "Intermediate",
       "summary": "Classic Erdnase card trick listed in Table of Contents (p. 196).",
       "partial": true,
-      "sleightIds": []
+      "sleightIds": [],
+      "steps": [
+        "Display a small group of cards from the deck (preserving stack order) and have a spectator think of one.",
+        "Replace the group and guide the spectator through focused verbal/visual elimination beats.",
+        "Isolate the thought-of card cleanly without disturbing the surrounding deck order.",
+        "Reveal the exact card as a direct demonstration of concentrated thought."
+      ]
     },
     {
       "id": "teatct::the-acme-of-control",
@@ -183,6 +237,12 @@
       "partial": true,
       "sleightIds": [
         "blind-shuffle-selected-card"
+      ],
+      "steps": [
+        "Have a card freely selected and returned cleanly into the center of the pack.",
+        "Execute the Blind Shuffle for Securing Selected Card to bring it under effortless control.",
+        "Demonstrate impossible control by producing the card from the top, bottom, or chosen number.",
+        "Finish cleanly with the selection appearing right back in the performer's pocket or hand."
       ]
     },
     {
@@ -199,6 +259,12 @@
       "partial": true,
       "sleightIds": [
         "top-palm-1"
+      ],
+      "steps": [
+        "Have a card selected, noted, and controlled cleanly to the top of the deck.",
+        "Cover the deck with a handkerchief and execute the Top Palm under its natural cover.",
+        "Wrap the deck tightly in the cloth, secretly leaving the selection on the outside fold.",
+        "Shake or tap the wrapped bundle so the chosen card visibly penetrates the handkerchief."
       ]
     },
     {
@@ -206,7 +272,7 @@
       "name": "The Top and Bottom Production",
       "book": "The Expert at the Card Table",
       "page": "p. 200",
-      "venue": "Standing",
+      "venue": "Standing or Table",
       "gaffed": "Ungaffed",
       "setup": "Impromptu",
       "stackImpact": "Preserves Stack",
@@ -215,6 +281,12 @@
       "partial": true,
       "sleightIds": [
         "blind-shuffle-top-1"
+      ],
+      "steps": [
+        "Position the four Aces split between the top and bottom stock (preserving interior order).",
+        "Execute Blind Shuffle I to retain the stock cleanly while appearing to mix the deck.",
+        "Produce the first two Aces briskly from the top and bottom faces of the pack.",
+        "Follow immediately with the remaining two Aces from top and bottom for a crisp four-Ace display."
       ]
     },
     {
@@ -231,6 +303,12 @@
       "partial": true,
       "sleightIds": [
         "bottom-deal"
+      ],
+      "steps": [
+        "Set the partial Ace arrangement on top and bottom before beginning the sequence.",
+        "Have the spectator cut and deal cards onto the table to establish fair conditions.",
+        "Use the Bottom Deal at the critical beat to hold back and switch an Ace cleanly.",
+        "Turn over the table packets to reveal the three Aces gathered together."
       ]
     },
     {
@@ -245,49 +323,76 @@
       "difficulty": "Intermediate",
       "summary": "Classic Erdnase card trick listed in Table of Contents (p. 204).",
       "partial": true,
-      "sleightIds": []
+      "sleightIds": [],
+      "steps": [
+        "Have a spectator select a card and return it to the pack while you control it to the top.",
+        "Borrow a hat (or have a spectator cup both hands together) and drop the deck inside.",
+        "Reach in or toss the pack upward while keeping track of the controlled top selection.",
+        "Pluck the chosen card cleanly out of the air or straight from the hat."
+      ]
     },
     {
       "id": "aronson::pulse-reading",
       "name": "Pulse Reading",
       "book": "Memories Are Made of This",
       "page": "pp. 22–23",
-      "venue": "Table",
+      "venue": "Standing or Table",
       "gaffed": "Ungaffed",
       "setup": "Full Stack",
       "stackImpact": "Preserves Stack",
       "difficulty": "Beginner",
       "summary": "Spectator cuts off a packet from the top of the Aronson stack, looks at the face card, shuffles, and spreads; secret counting of the spread reveals the exact original cut-to card.",
       "partial": false,
-      "sleightIds": []
+      "sleightIds": [],
+      "steps": [
+        "Start in full Simon Aronson Stack order.",
+        "Have a spectator cut off a packet from the top (less than half), peek its face card, and shuffle their packet.",
+        "Have them spread their shuffled packet face up on the table (or across their palms) while you 'read their pulse'.",
+        "Silently count the cards in their spread — that count is the exact stack position of their cut-to card.",
+        "Name the card cleanly; drop their packet back on top (or restack later) knowing the remainder of the deck is untouched."
+      ]
     },
     {
       "id": "aronson::center-cut-location",
       "name": "Center Cut Location",
       "book": "Memories Are Made of This",
       "page": "p. 24",
-      "venue": "Table",
+      "venue": "Standing or Table",
       "gaffed": "Ungaffed",
       "setup": "Full Stack",
       "stackImpact": "Preserves Stack",
       "difficulty": "Intermediate",
       "summary": "Uses the Endpoint principle: the card with the highest stack number in a withdrawn center block is the original cut-to selection.",
       "partial": false,
-      "sleightIds": []
+      "sleightIds": [],
+      "steps": [
+        "Start in full Aronson Stack order and have a spectator lift off a block from the middle of the deck.",
+        "Have them look at the bottom (face) card of their block, then thoroughly shuffle their packet.",
+        "Ask them to spread or deal their cards face up while watching their reactions.",
+        "Apply the Endpoints Principle: scan for the card with the HIGHEST Aronson stack number in the packet.",
+        "Name that highest-numbered card as their exact cut-to selection."
+      ]
     },
     {
       "id": "aronson::five-card-location",
       "name": "Five Card Location",
       "book": "Memories Are Made of This",
       "page": "p. 25",
-      "venue": "Table",
+      "venue": "Standing or Table",
       "gaffed": "Ungaffed",
       "setup": "Full Stack",
       "stackImpact": "Preserves Stack",
       "difficulty": "Intermediate",
       "summary": "Note the relative position (1st–5th from the face) of a pointed-to protruding card, then match it against the sorted stack numbers of the five returned cards.",
       "partial": false,
-      "sleightIds": []
+      "sleightIds": [],
+      "steps": [
+        "Remove a contiguous packet of five cards from the Aronson Stack and fan them faces toward the spectator.",
+        "Have them point to any one of the five cards while you silently note its relative position from the face (1st through 5th).",
+        "Hand the five cards to the spectator to shuffle thoroughly and return face up.",
+        "Mentally rank the five returned cards by their Aronson stack numbers (highest = face/1st, lowest = back/5th).",
+        "Pick out the card matching the noted rank and reveal it cleanly."
+      ]
     },
     {
       "id": "aronson::named-triumph",
@@ -301,7 +406,14 @@
       "difficulty": "Advanced",
       "summary": "Open Index application: bring a freely named card to the top via estimation cut and glimpse adjustment, then execute a Triumph shuffle leaving it face up.",
       "partial": false,
-      "sleightIds": []
+      "sleightIds": [],
+      "steps": [
+        "Start in full Aronson Stack order and invite a spectator to freely name any playing card.",
+        "Use the Open Index: estimate a cut near that card's stack position and casually glimpse the bottom card of the upper half.",
+        "Calculate the exact offset from the glimpsed card and adjust the named card cleanly to the top.",
+        "Execute a Triumph face-up/face-down shuffle sequence keeping the named card reversed.",
+        "Spread the deck ribbon-style across the table to show every card face down except the freely named selection."
+      ]
     },
     {
       "id": "aronson::shuffle-tracking-2009",
@@ -315,7 +427,14 @@
       "difficulty": "Intermediate",
       "summary": "Glimpse a freely peeked card, switch in a pocketed Aronson stack using a divider, and deal bunches face up until the target card's exact position arrives face down.",
       "partial": false,
-      "sleightIds": []
+      "sleightIds": [],
+      "steps": [
+        "Keep a full Aronson Stack loose in your pocket behind a rigid pocket divider (cardboard or comb).",
+        "Have a spectator peek any card from a working deck in play, glimpse it cleanly, and let them shuffle.",
+        "Place the working deck into the pocket on one side of the divider and bring out the Aronson Stack from the other side.",
+        "Note the peeked card's exact Aronson stack position and begin dealing small bunches face up as if tracking their shuffle.",
+        "Stop one card short of the target's stack number, lay the next card face down, and reveal it as their exact peeked card."
+      ]
     }
   ],
   "sleights": [

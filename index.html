@@ -87,7 +87,7 @@
           <div class="progress-track">
             <div id="sidebar-locked-bar" class="progress-fill" style="width:0%"></div>
           </div>
-          <div id="sidebar-catalog-count" class="dim" style="font-size:11px;">19 Effects • 2 Books</div>
+          <div class="row-between"><div id="sidebar-catalog-count" class="dim" style="font-size:11px;">19 Effects • 2 Books</div><span class="pill mono">v10.30</span></div>
         </div>
         <div class="col">
           <div class="section-label muted-lbl">Appearance</div>
@@ -374,8 +374,8 @@
         </div>
         <div class="row wrap">
           <button data-faro-seed="aronson" class="btn sm faro-seed-btn">Aronson</button>
-          <button data-faro-seed="ndo" class="btn sm faro-seed-btn">US NDO</button>
-          <button data-faro-seed="swapped" class="btn sm faro-seed-btn">Swapped</button>
+          <button data-faro-seed="ndo" class="btn sm faro-seed-btn">US NDO (Top-Down)</button>
+          <button data-faro-seed="swapped" class="btn sm faro-seed-btn">Swapped NDO</button>
           <button id="faro-import-btn" class="btn sm gold-outline">Import CSV</button>
         </div>
       </div>
@@ -433,7 +433,7 @@
       <div class="section-head">
         <div>
           <h2>Card Catalog</h2>
-          <p>Public-domain dataset (The Expert at the Card Table). Schedule any effect to your Practice Calendar.</p>
+          <p>Public-domain &amp; memorized-deck library (Erdnase + Aronson). Expand steps, sync to routines, or schedule practice.</p>
         </div>
         <div class="row wrap">
           <button id="cat-import-json-btn" class="btn gold-outline">+ Import JSON</button>
@@ -450,7 +450,7 @@
         </div>
         <div id="cat-filters-drawer" class="grid-filters divider-top hidden">
           <select id="cat-book" class="select"><option value="ALL">All Books</option></select>
-          <select id="cat-venue" class="select"><option value="ALL">Venue: Any</option><option value="Table">Table</option><option value="Standing">Standing</option></select>
+          <select id="cat-venue" class="select"><option value="ALL">Venue: Any</option><option value="Standing-Friendly">Standing-Friendly</option><option value="Standing">Standing Only</option><option value="Standing or Table">Standing or Table</option><option value="Table">Table Only</option></select>
           <select id="cat-gaff" class="select"><option value="ALL">Gaffs: Any</option><option value="Ungaffed">Ungaffed</option><option value="Gaffed">Gaffed</option></select>
           <select id="cat-stack-req" class="select"><option value="ALL">Setup: Any</option><option value="Impromptu">Impromptu</option><option value="Partial Setup">Partial Setup</option><option value="Full Stack">Full Stack</option><option value="Packet Trick">Packet Trick</option></select>
           <select id="cat-stack-impact" class="select"><option value="ALL">Stack Impact: Any</option><option value="Preserves">Preserves</option><option value="Destroys">Destroys</option></select>
@@ -602,6 +602,12 @@
       </div>
     </div>
     <div class="row wrap no-print">
+      <div class="practice-mode-toggle" role="group" aria-label="Practice View Mode">
+        <button type="button" data-pmode="full" class="pmode-btn active">Full</button>
+        <button type="button" data-pmode="script" class="pmode-btn">Script</button>
+        <button type="button" data-pmode="handling" class="pmode-btn">Handling</button>
+      </div>
+      <button id="practice-drill-set-btn" type="button" class="btn sm gold-outline hidden">Drill Sleights</button>
       <span id="practice-clock" class="timer-readout">0:00</span>
       <button id="practice-toggle-timer" class="btn sm primary">Start Timer</button>
       <button id="practice-lap-btn" class="btn sm">Lap Beat</button>
